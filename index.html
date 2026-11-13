@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <!-- viewport: supaya tampilan pas di layar HP (tanpa ini HP menampilkan versi desktop yang diperkecil) -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ColorBridge - Simulasi dan Koreksi Buta Warna</title>
+
+  <style>
+    /* =====================================================
+       1. DESIGN TOKENS
+       Semua warna, radius, dan bayangan disimpan sebagai variabel CSS.
+       Ubah satu variabel = seluruh tampilan ikut berubah.
+       Aksen sengaja BIRU (bukan merah/hijau) karena aplikasi ini
+       untuk penderita buta warna: jangan andalkan merah-hijau sebagai penanda.
+       ===================================================== */
+    :root {
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #d6dbe6;
+      --accent: #2457d6;
+      --accent-contrast: #ffffff;
+      --accent-soft: #e6edff;
+      --danger: #b42318;
+      --radius: 16px;
+      --shadow: 0 1px 2px rgba(15, 23, 42, .06), 0 8px 24px rgba(15, 23, 42, .08);
+    }
+
+    /* Mode gelap otomatis mengikuti pengaturan sistem pengguna */
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1020;
+        --surface: #141b2f;
+        --text: #e8ecf6;
+        --muted: #a3adc4;
+        --border: #2a3555;
+        --accent: #7aa2ff;
+        --accent-contrast: #0b1020;
+        --accent-soft: #1d2a52;
+        --danger: #ff9a8f;
+        --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 8px 24px rgba(0, 0, 0, .35);
+      }
+    }
+
+    /* =====================================================
+       2. RESET & DASAR
+       ===================================================== */
+    * { box-sizing: border-box; }  /* padding dihitung di dalam lebar elemen */
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.55;
+    }
+
+    h1, h2 { line-height: 1.2; margin: 0; }
+    h2 { font-size: 1.05rem; }
+
+    /* Teks yang hanya dibaca pembaca layar / keyboard, tidak tampil di layar.
+       Dipakai untuk input asli (file, radio, slider) yang kita ganti tampilannya. */
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+      overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+    }
+
+    /* Cincin fokus yang jelas untuk pengguna keyboard */
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+    /* =====================================================
+       3. LAYOUT
+       ===================================================== */
+    .site-header {
+      max-width: 1100px; margin: 0 auto; padding: 28px 20px 8px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-size: 1.6rem; font-weight: 800; }
+    .brand svg { width: 36px; height: 36px; }
+    .tagline { margin: 6px 0 0; color: var(--muted); }
+
+    /* Grid dua kolom: panel kontrol (sempit) + hasil (lebar) */
+    .app {
+      max-width: 1100px; margin: 0 auto; padding: 16px 20px 40px;
+      display: grid; grid-template-columns: minmax(280px, 360px) 1fr; gap: 20px;
+      align-items: start;
+    }
+    /* Di layar kecil: satu kolom ke bawah */
+    @media (max-width: 900px) { .app { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px;
+    }
+    .controls { display: grid; gap: 20px; }
+
+    /* =====================================================
+       4. KOMPONEN: zona unggah, tombol, kontrol segmen, slider
+       ===================================================== */
+    .dropzone {
+      display: grid; justify-items: center; gap: 6px; text-align: center;
+      padding: 24px 16px; border: 2px dashed var(--border); border-radius: 12px;
+      cursor: pointer; color: var(--muted);
+      transition: border-color .15s, background-color .15s;
+    }
+    .dropzone:hover, .dropzone.is-drag { border-color: var(--accent); background: var(--accent-soft); }
+    .dropzone strong { color: var(--text); }
+    .dropzone svg { width: 32px; height: 32px; color: var(--accent); }
+    .dropzone small { font-size: .8rem; }
+    /* Saat input file (tersembunyi) difokus dengan keyboard, tampilkan cincin di label-nya */
+    #file:focus-visible + .dropzone { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+    .btn {
+      font: inherit; font-weight: 600; padding: 10px 16px; border-radius: 10px;
+      border: 1px solid var(--accent); background: var(--accent); color: var(--accent-contrast);
+      cursor: pointer; transition: transform .1s, opacity .15s;
+    }
+    .btn:hover:not(:disabled) { transform: translateY(-1px); }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .btn.ghost { background: transparent; color: var(--accent); }
+
+    fieldset { border: 0; margin: 0; padding: 0; }
+    legend { font-weight: 700; margin-bottom: 8px; padding: 0; }
+
+    .seg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .seg-grid label {
+      padding: 10px 8px; text-align: center; border: 1px solid var(--border);
+      border-radius: 10px; cursor: pointer; font-size: .9rem;
+      transition: background-color .15s, border-color .15s;
+    }
+    .seg-grid label:hover { border-color: var(--accent); }
+    /* Pilihan aktif: input radio yang tercentang -> label di sebelahnya diberi gaya */
+    .seg-grid input:checked + label {
+      background: var(--accent-soft); border-color: var(--accent); font-weight: 700;
+    }
+    .seg-grid input:focus-visible + label { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+    .hint { margin: 10px 0 0; font-size: .88rem; color: var(--muted); }
+
+    .field label { font-weight: 700; display: flex; justify-content: space-between; margin-bottom: 8px; }
+    .field input[type="range"] { width: 100%; accent-color: var(--accent); }
+
+    /* =====================================================
+       5. PERBANDINGAN SEBELUM / SESUDAH
+       Dua canvas ditumpuk. Canvas "asli" di atas dipotong (clip-path)
+       sampai posisi pembatas, sehingga sisanya memperlihatkan canvas simulasi di bawahnya.
+       ===================================================== */
+    .result-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+
+    .placeholder {
+      display: grid; place-items: center; min-height: 260px; text-align: center; padding: 20px;
+      border: 2px dashed var(--border); border-radius: 12px; color: var(--muted);
+    }
+
+    .compare {
+      --pos: 50%;                     /* posisi pembatas, diubah lewat JavaScript */
+      position: relative; overflow: hidden; border-radius: 12px;
+      border: 1px solid var(--border); cursor: ew-resize; touch-action: pan-y; user-select: none;
+    }
+    .compare canvas { display: block; width: 100%; height: auto; } /* gambar selalu muat di kotak */
+    .compare .top {
+      position: absolute; inset: 0;
+      clip-path: inset(0 calc(100% - var(--pos)) 0 0);  /* potong sisi kanan */
+    }
+    .divider {
+      position: absolute; top: 0; bottom: 0; left: var(--pos); width: 3px; margin-left: -1.5px;
+      background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .45); pointer-events: none;
+    }
+    .knob {
+      position: absolute; top: 50%; left: 50%; width: 36px; height: 36px; margin: -18px 0 0 -18px;
+      border-radius: 50%; background: #fff; color: #0f172a; display: grid; place-items: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, .35); font-weight: 700;
+    }
+    .tag {
+      position: absolute; top: 10px; padding: 4px 10px; border-radius: 999px; font-size: .78rem;
+      font-weight: 700; background: rgba(15, 23, 42, .78); color: #fff; pointer-events: none;
+    }
+    .tag.left { left: 10px; }
+    .tag.right { right: 10px; }
+    .compare:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+    #status { margin: 14px 0 0; font-size: .9rem; color: var(--muted); }
+    #status.error { color: var(--danger); font-weight: 600; }
+    .note { margin: 6px 0 0; font-size: .8rem; color: var(--muted); }
+
+    /* Hormati pengguna yang mematikan animasi di sistemnya */
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+</head>
+
+<body>
+  <header class="site-header">
+    <div class="brand">
+      <!-- Logo sederhana: dua lingkaran yang saling beririsan (dua sudut pandang) -->
+      <svg viewBox="0 0 36 36" aria-hidden="true">
+        <circle cx="13" cy="18" r="10" fill="#2457d6" opacity=".85"/>
+        <circle cx="23" cy="18" r="10" fill="#f59e0b" opacity=".85"/>
+      </svg>
+      <span>ColorBridge</span>
+    </div>
+    <p class="tagline">Menjembatani penglihatan warna normal dan buta warna</p>
+  </header>
+
+  <main class="app">
+    <!-- ================= PANEL KONTROL ================= -->
+    <section class="card controls" aria-labelledby="h-controls">
+      <h2 id="h-controls">Pengaturan</h2>
+
+      <div>
+        <!-- Input file asli disembunyikan, yang tampil adalah label bergaya "zona unggah" -->
+        <input class="sr-only" type="file" id="file" accept="image/*">
+        <label class="dropzone" for="file" id="drop">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 16V4M12 4l-4 4M12 4l4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>
+          </svg>
+          <strong>Tarik gambar ke sini atau klik</strong>
+          <small>PNG, JPG, WebP - maks. 10 MB</small>
+        </label>
+        <button type="button" class="btn ghost" id="btnSample" style="margin-top:10px;width:100%">
+          Pakai gambar contoh
+        </button>
+      </div>
+
+      <fieldset>
+        <legend>Tipe buta warna</legend>
+        <div class="seg-grid">
+          <input class="sr-only" type="radio" name="type" id="t1" value="protanopia">
+          <label for="t1">Protanopia</label>
+          <input class="sr-only" type="radio" name="type" id="t2" value="deuteranopia" checked>
+          <label for="t2">Deuteranopia</label>
+          <input class="sr-only" type="radio" name="type" id="t3" value="tritanopia">
+          <label for="t3">Tritanopia</label>
+          <input class="sr-only" type="radio" name="type" id="t4" value="akromatopsia">
+          <label for="t4">Akromatopsia</label>
+        </div>
+        <p class="hint" id="typeInfo"></p>
+      </fieldset>
+
+      <div class="field">
+        <label for="sev">Tingkat keparahan <output id="sevOut">100%</output></label>
+        <input type="range" id="sev" min="0" max="100" step="5" value="100">
+      </div>
+    </section>
+
+    <!-- ================= PANEL HASIL ================= -->
+    <section class="card" aria-labelledby="h-result">
+      <div class="result-head">
+        <h2 id="h-result">Hasil simulasi</h2>
+        <button type="button" class="btn" id="btnDownload" disabled>Unduh PNG</button>
+      </div>
+
+      <div class="placeholder" id="placeholder">
+        <p>Belum ada gambar.<br>Unggah gambar atau pakai gambar contoh untuk memulai.</p>
+      </div>
+
+      <!-- hidden = disembunyikan sampai ada gambar -->
+      <div class="compare" id="compare" hidden>
+        <canvas id="cvSim"></canvas>               <!-- hasil simulasi (di bawah) -->
+        <canvas id="cvOrig" class="top"></canvas>  <!-- gambar asli (di atas, dipotong) -->
+        <div class="divider" aria-hidden="true"><span class="knob">&#8646;</span></div>
+        <span class="tag left">Asli</span>
+        <span class="tag right" id="tagSim">Simulasi</span>
+        <!-- Slider tak terlihat: supaya pembatas bisa digerakkan dengan keyboard / pembaca layar -->
+        <input class="sr-only" type="range" id="split" min="0" max="100" value="50"
+               aria-label="Posisi pembatas antara gambar asli dan hasil simulasi">
+      </div>
+
+      <p id="status" role="status" aria-live="polite"></p>
+      <p class="note">Simulasi adalah pendekatan, bukan persis apa yang dilihat setiap penderita.</p>
+    </section>
+  </main>
+
+  <script>
+    'use strict';
+
+    /* ===== MULAI INTI: PERHITUNGAN WARNA (tidak menyentuh halaman, murni hitungan) ===== */
+
+    // Matriks simulasi (Machado dkk., 2009, keparahan 100%), bekerja di ruang RGB LINEAR.
+    // Setiap baris = 3 angka; 9 angka = matriks 3x3 dibaca baris demi baris.
+    // Catat sumbernya di laporan. Jangan ubah angkanya tanpa merujuk makalah.
+    const MATRIX = {
+      protanopia:   [ 0.152286,  1.052583, -0.204868,
+                      0.114503,  0.786281,  0.099216,
+                     -0.003882, -0.048116,  1.051998],
+      deuteranopia: [ 0.367322,  0.860646, -0.227968,
+                      0.280085,  0.672501,  0.047413,
+                     -0.011820,  0.042940,  0.968881],
+      tritanopia:   [ 1.255528, -0.076749, -0.178779,
+                     -0.078411,  0.930809,  0.147602,
+                      0.004733,  0.691367,  0.303900]
+    };
+    // Matriks identitas = "tidak mengubah apa-apa"
+    const IDENTITY = [1, 0, 0,  0, 1, 0,  0, 0, 1];
+    // Akromatopsia: tiap kanal diganti kecerahan (luminans) piksel itu
+    const GRAY = [0.2126, 0.7152, 0.0722,  0.2126, 0.7152, 0.0722,  0.2126, 0.7152, 0.0722];
+
+    // Tabel pencarian (LUT): sRGB 0-255 -> linear. Dihitung SEKALI di awal supaya
+    // tidak menghitung pangkat jutaan kali saat memproses gambar.
+    const TO_LINEAR = new Float32Array(256);
+    for (let i = 0; i < 256; i++) {
+      const c = i / 255;
+      TO_LINEAR[i] = c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+    }
+    // Kebalikannya: linear -> sRGB 0-255, dengan 4096 tingkat
+    const ENC = 4096;
+    const TO_SRGB = new Uint8ClampedArray(ENC + 1);
+    for (let i = 0; i <= ENC; i++) {
+      const v = i / ENC;
+      const s = v <= 0.0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - 0.055;
+      TO_SRGB[i] = Math.round(s * 255);
+    }
+
+    // Campur matriks identitas dan matriks penuh sesuai tingkat keparahan (0..1).
+    // 0 = gambar tetap, 1 = simulasi penuh. (Pendekatan linear, sebutkan di laporan.)
+    function buildMatrix(type, severity) {
+      const full = type === 'akromatopsia' ? GRAY : MATRIX[type];
+      return full.map((v, i) => IDENTITY[i] * (1 - severity) + v * severity);
+    }
+
+    // Ubah nilai linear (bisa di luar 0..1) jadi indeks tabel TO_SRGB yang aman
+    function toIndex(v) {
+      v = v < 0 ? 0 : v > 1 ? 1 : v;
+      return (v * ENC + 0.5) | 0;   // "| 0" = bulatkan ke bawah jadi bilangan bulat
+    }
+
+    // Terapkan simulasi ke seluruh piksel. Masukan dan keluaran: ImageData
+    // (daftar angka [R,G,B,A, R,G,B,A, ...] milik Canvas)
+    function simulateImageData(src, type, severity) {
+      const m = buildMatrix(type, severity);
+      const out = new ImageData(src.width, src.height);
+      const s = src.data, d = out.data;
+      for (let i = 0; i < s.length; i += 4) {          // loncat 4 = satu piksel per putaran
+        const r = TO_LINEAR[s[i]], g = TO_LINEAR[s[i + 1]], b = TO_LINEAR[s[i + 2]];
+        d[i]     = TO_SRGB[toIndex(m[0] * r + m[1] * g + m[2] * b)];  // R baru
+        d[i + 1] = TO_SRGB[toIndex(m[3] * r + m[4] * g + m[5] * b)];  // G baru
+        d[i + 2] = TO_SRGB[toIndex(m[6] * r + m[7] * g + m[8] * b)];  // B baru
+        d[i + 3] = s[i + 3];                                          // transparansi tetap
+      }
+      return out;
+    }
+    /* ===== AKHIR INTI ===== */
+
+
+    /* ===== BAGIAN HALAMAN (DOM): menghubungkan tampilan dengan perhitungan ===== */
+
+    const MAX_WIDTH = 1280;             // gambar lebih lebar dari ini dikecilkan dulu (supaya cepat)
+    const MAX_BYTES = 10 * 1024 * 1024; // batas ukuran file 10 MB
+
+    const TYPE_INFO = {
+      protanopia:   'Sel kerucut L (peka merah) tidak berfungsi. Merah tampak gelap dan sulit dibedakan dari hijau.',
+      deuteranopia: 'Sel kerucut M (peka hijau) tidak berfungsi. Merah dan hijau sulit dibedakan.',
+      tritanopia:   'Sel kerucut S (peka biru) tidak berfungsi. Biru dan kuning sulit dibedakan.',
+      akromatopsia: 'Hampir tidak ada penglihatan warna. Dunia tampak dalam skala abu-abu.'
+    };
+    const TYPE_NAME = {
+      protanopia: 'Protanopia', deuteranopia: 'Deuteranopia',
+      tritanopia: 'Tritanopia', akromatopsia: 'Akromatopsia'
+    };
+
+    // Ambil elemen HTML sekali saja
+    const $ = (id) => document.getElementById(id);
+    const el = {
+      file: $('file'), drop: $('drop'), sample: $('btnSample'), download: $('btnDownload'),
+      sev: $('sev'), sevOut: $('sevOut'), typeInfo: $('typeInfo'),
+      placeholder: $('placeholder'), compare: $('compare'),
+      cvOrig: $('cvOrig'), cvSim: $('cvSim'), tagSim: $('tagSim'),
+      split: $('split'), status: $('status')
+    };
+
+    // State = data yang sedang dipakai aplikasi
+    const state = { orig: null, type: 'deuteranopia', severity: 1 };
+
+    function setStatus(text, isError = false) {
+      el.status.textContent = text;
+      el.status.classList.toggle('error', isError);
+    }
+
+    // Terima gambar (sudah di canvas asli), simpan datanya, lalu tampilkan hasil
+    function useCanvasAsOriginal(w, h) {
+      state.orig = el.cvOrig.getContext('2d').getImageData(0, 0, w, h);
+      el.cvSim.width = w;
+      el.cvSim.height = h;
+      el.placeholder.hidden = true;
+      el.compare.hidden = false;
+      el.download.disabled = false;
+      render();
+    }
+
+    // Proses simulasi lalu gambar ke canvas hasil
+    function render() {
+      if (!state.orig) return;
+      const t0 = performance.now();
+      const out = simulateImageData(state.orig, state.type, state.severity);
+      el.cvSim.getContext('2d').putImageData(out, 0, 0);
+      const ms = Math.round(performance.now() - t0);
+      const label = TYPE_NAME[state.type] + ' ' + Math.round(state.severity * 100) + '%';
+      el.tagSim.textContent = 'Simulasi: ' + label;
+      setStatus(label + ' - ' + state.orig.width + ' x ' + state.orig.height + ' px - diproses ' + ms + ' ms');
+    }
+
+    // Muat file gambar dari komputer pengguna
+    async function loadFile(file) {
+      if (!file) return;
+      if (!file.type.startsWith('image/')) { setStatus('File harus berupa gambar.', true); return; }
+      if (file.size > MAX_BYTES) { setStatus('Ukuran file maksimal 10 MB.', true); return; }
+      try {
+        const bmp = await createImageBitmap(file);           // decode gambar
+        const scale = Math.min(1, MAX_WIDTH / bmp.width);    // jangan memperbesar gambar kecil
+        const w = Math.round(bmp.width * scale);
+        const h = Math.round(bmp.height * scale);
+        el.cvOrig.width = w;
+        el.cvOrig.height = h;
+        const ctx = el.cvOrig.getContext('2d');
+        ctx.drawImage(bmp, 0, 0, w, h);
+        bmp.close();
+        useCanvasAsOriginal(w, h);
+      } catch (err) {
+        setStatus('Gambar tidak dapat dibaca. Coba file lain.', true);
+      }
+    }
+
+    // Gambar contoh: batang pelangi + pasangan merah/hijau yang sulit dibedakan
+    function drawSample() {
+      const w = 960, h = 540;
+      el.cvOrig.width = w;
+      el.cvOrig.height = h;
+      const ctx = el.cvOrig.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+
+      for (let x = 0; x < w; x++) {                     // batang pelangi (hue 0-360)
+        ctx.fillStyle = 'hsl(' + Math.round((x / w) * 360) + ' 85% 50%)';
+        ctx.fillRect(x, 0, 1, 120);
+      }
+
+      const blocks = [                                  // pasangan warna yang sering bermasalah
+        ['#c62828', 'Gagal'], ['#2e7d32', 'Berhasil'],
+        ['#f9a825', 'Peringatan'], ['#6d7a1f', 'Zaitun'],
+        ['#1565c0', 'Biru'], ['#7b1fa2', 'Ungu']
+      ];
+      const bw = w / blocks.length;
+      blocks.forEach((b, i) => {
+        ctx.fillStyle = b[0];
+        ctx.fillRect(i * bw + 8, 150, bw - 16, 330);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 28px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(b[1], i * bw + bw / 2, 330);
+      });
+      useCanvasAsOriginal(w, h);
+    }
+
+    // Pembatas sebelum/sesudah (0..100)
+    function setSplit(percent) {
+      percent = Math.max(0, Math.min(100, percent));
+      el.compare.style.setProperty('--pos', percent + '%');
+      el.split.value = percent;
+    }
+
+    /* ===== Pasang event (reaksi terhadap aksi pengguna) ===== */
+
+    el.file.addEventListener('change', () => loadFile(el.file.files[0]));
+    el.sample.addEventListener('click', drawSample);
+
+    // Seret dan lepas
+    ['dragenter', 'dragover'].forEach((ev) =>
+      el.drop.addEventListener(ev, (e) => { e.preventDefault(); el.drop.classList.add('is-drag'); }));
+    ['dragleave', 'drop'].forEach((ev) =>
+      el.drop.addEventListener(ev, (e) => { e.preventDefault(); el.drop.classList.remove('is-drag'); }));
+    el.drop.addEventListener('drop', (e) => loadFile(e.dataTransfer.files[0]));
+
+    // Ganti tipe buta warna
+    document.querySelectorAll('input[name="type"]').forEach((radio) => {
+      radio.addEventListener('change', () => {
+        state.type = radio.value;
+        el.typeInfo.textContent = TYPE_INFO[state.type];
+        render();
+      });
+    });
+
+    // Geser tingkat keparahan
+    el.sev.addEventListener('input', () => {
+      state.severity = el.sev.value / 100;
+      el.sevOut.textContent = el.sev.value + '%';
+      render();
+    });
+
+    // Pembatas: drag dengan mouse/jari (pointer events), slider tersembunyi untuk keyboard
+    let dragging = false;
+    function moveFromEvent(e) {
+      const rect = el.compare.getBoundingClientRect();
+      setSplit(((e.clientX - rect.left) / rect.width) * 100);
+    }
+    el.compare.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      el.compare.setPointerCapture(e.pointerId);
+      moveFromEvent(e);
+    });
+    el.compare.addEventListener('pointermove', (e) => { if (dragging) moveFromEvent(e); });
+    el.compare.addEventListener('pointerup', () => { dragging = false; });
+    el.split.addEventListener('input', () => setSplit(Number(el.split.value)));
+
+    // Unduh hasil simulasi sebagai PNG (PNG tidak mengubah nilai piksel)
+    el.download.addEventListener('click', () => {
+      el.cvSim.toBlob((blob) => {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'colorbridge-' + state.type + '-' + Math.round(state.severity * 100) + '.png';
+        a.click();
+        URL.revokeObjectURL(a.href);
+      }, 'image/png');
+    });
+
+    // Keadaan awal
+    el.typeInfo.textContent = TYPE_INFO[state.type];
+    setStatus('Pilih gambar untuk memulai.');
+  </script>
+</body>
+</html>
