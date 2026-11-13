@@ -1,1 +1,30 @@
-/* Base Styles */
+/* =====================================================
+   base.css - RESET DAN GAYA DASAR
+   Aturan umum yang berlaku untuk seluruh halaman.
+   ===================================================== */
+
+* { box-sizing: border-box; }  /* padding dihitung di dalam lebar elemen */
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.55;
+}
+
+h1, h2 { line-height: 1.2; margin: 0; }
+h2 { font-size: 1.05rem; }
+
+/* Teks yang hanya dibaca pembaca layar / keyboard, tidak tampil di layar.
+   Dipakai untuk input asli (file, radio, slider) yang kita ganti tampilannya. */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* Cincin fokus yang jelas untuk pengguna keyboard */
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* Hormati pengguna yang mematikan animasi di sistemnya */
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
