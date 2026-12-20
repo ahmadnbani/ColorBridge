@@ -3,28 +3,58 @@
    Posisi dan susunan blok besar halaman (header, grid, kartu).
    ===================================================== */
 
-.site-header {
-  max-width: 1100px; margin: 0 auto; padding: 28px 20px 8px;
-}
-.brand { display: flex; align-items: center; gap: 12px; font-size: 1.6rem; font-weight: 800; }
-.brand svg { width: 36px; height: 36px; }
-.tagline { margin: 6px 0 0; color: var(--muted); }
+body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
 
-/* Grid dua kolom: panel kontrol (sempit) + hasil (lebar) */
-.app {
-  max-width: 1100px; margin: 0 auto; padding: 16px 20px 40px;
-  display: grid; grid-template-columns: minmax(280px, 360px) 1fr; gap: 20px;
-  align-items: start;
+.navbar {
+  width: min(var(--lebar), 100% - 2rem);
+  margin: 16px auto 0;
+  padding: 10px 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  background: var(--putih);
+  border-radius: var(--pil);
+  box-shadow: var(--bayang);
 }
-/* Di layar kecil: satu kolom ke bawah */
-@media (max-width: 900px) { .app { grid-template-columns: 1fr; } }
 
-.card {
-  background: var(--surface); border: 1px solid var(--border);
-  border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px;
+/* Dua kolom: teks di kiri, peta di kanan. flex:1 mengisi sisa tinggi layar */
+.hero {
+  flex: 1;
+  width: min(var(--lebar), 100% - 2rem);
+  margin: 0 auto;
+  padding: 24px 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 48px;
+  align-items: center;
 }
-.controls { display: grid; gap: 20px; }
+.hero-teks { display: grid; gap: 20px; }
+.demo { display: grid; gap: 12px; justify-items: center; }
+.aksi { display: flex; flex-wrap: wrap; gap: 12px; }
 
-.result-head {
-  display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;
+/* Laptop berlayar pendek: dirapatkan */
+@media (min-width: 861px) and (max-height: 760px) {
+  :root { --fs-judul: 2.25rem; --fs-teks: 1.125rem; --fs-kecil: 1rem; }
+  .navbar { margin-top: 10px; padding-block: 6px; }
+  .hero { padding-block: 12px; }
+}
+
+/* Layar sempit: satu kolom */
+@media (max-width: 860px) {
+  .hero { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+}
+
+/* HP: menu di bawah */
+@media (max-width: 720px) {
+  body { padding-bottom: 90px; }
+  .menu {
+    position: fixed;
+    inset: auto 0 0 0;
+    justify-content: space-around;
+    background: var(--putih);
+    padding: 10px 8px calc(10px + env(safe-area-inset-bottom));
+    box-shadow: var(--bayang);
+    z-index: 10;
+  }
 }

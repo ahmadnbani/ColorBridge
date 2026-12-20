@@ -3,28 +3,28 @@
    Aturan umum yang berlaku untuk seluruh halaman.
    ===================================================== */
 
-* { box-sizing: border-box; }  /* padding dihitung di dalam lebar elemen */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }   /* pastikan halaman tersembunyi benar-benar hilang */
 
 body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  line-height: 1.55;
+  min-height: 100vh;
+  font: var(--fs-teks)/1.5 var(--font-teks);
+  color: var(--teks);
+  /* dua "cahaya" biru dan oranye di atas gradasi dasar */
+  background:
+    radial-gradient(circle at 8% 10%, rgb(86 180 233 / .35), transparent 35%),
+    radial-gradient(circle at 96% 70%, rgb(230 159 0 / .25), transparent 35%),
+    var(--latar);
+  background-attachment: fixed;
 }
 
-h1, h2 { line-height: 1.2; margin: 0; }
-h2 { font-size: 1.05rem; }
+h1 { font: 700 var(--fs-judul)/1.2 var(--font-judul); color: var(--navy); }
+h1:focus, main:focus { outline: none; }   /* fokus ini dipindah lewat JS */
+a { color: inherit; }
 
-/* Teks yang hanya dibaca pembaca layar / keyboard, tidak tampil di layar.
-   Dipakai untuk input asli (file, radio, slider) yang kita ganti tampilannya. */
-.sr-only {
-  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
-  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
-}
+/* Garis fokus untuk pengguna keyboard */
+:focus-visible { outline: 3px solid var(--biru); outline-offset: 3px; }
 
-/* Cincin fokus yang jelas untuk pengguna keyboard */
-:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-
-/* Hormati pengguna yang mematikan animasi di sistemnya */
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+/* Tautan "lewati ke isi": sembunyi sampai mendapat fokus */
+.skip { position: absolute; left: -9999px; }
+.skip:focus { left: 1rem; top: 1rem; background: var(--putih); padding: .5rem 1rem; z-index: 20; }

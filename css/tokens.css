@@ -7,32 +7,30 @@
    Aksen sengaja BIRU (bukan merah/hijau): aplikasi ini untuk penderita
    buta warna, jadi jangan andalkan merah-hijau sebagai penanda.
    ===================================================== */
+/* Semua nilai desain di satu tempat. Ganti di sini, seluruh web ikut berubah */
 :root {
-  --bg: #f5f7fb;             /* warna latar halaman */
-  --surface: #ffffff;        /* warna kartu */
-  --text: #0f172a;           /* warna teks utama */
-  --muted: #475569;          /* teks pendukung (lebih pudar) */
-  --border: #d6dbe6;         /* garis tepi */
-  --accent: #2457d6;         /* warna aksen (tombol, pilihan aktif) */
-  --accent-contrast: #ffffff;/* warna teks di atas aksen */
-  --accent-soft: #e6edff;    /* aksen versi lembut (latar pilihan aktif) */
-  --danger: #b42318;         /* warna pesan error */
-  --radius: 16px;            /* kelengkungan sudut kartu */
-  --shadow: 0 1px 2px rgba(15, 23, 42, .06), 0 8px 24px rgba(15, 23, 42, .08);
+  --navy: #10243a;
+  --teks: #34495e;
+  --biru: #0072b2;
+  --oranye: #e69f00;
+  --putih: #fff;
+  --latar: linear-gradient(125deg, #eaf3fa 0%, #d9eaf7 55%, #fbefd7 100%);
+
+  --font-judul: 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-teks: 'Atkinson Hyperlegible', system-ui, sans-serif;
+
+  /* Empat ukuran huruf saja. Pakai rem supaya ikut membesar saat di-zoom */
+  --fs-judul: 2.75rem;    /* 44px */
+  --fs-sub: 1.625rem;     /* 26px */
+  --fs-teks: 1.25rem;     /* 20px */
+  --fs-kecil: 1.125rem;   /* 18px */
+
+  --pil: 999px;
+  --bayang: 0 16px 40px rgb(16 36 58 / .16);
+  --lebar: 1200px;
 }
 
-/* Mode gelap otomatis mengikuti pengaturan sistem pengguna */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0b1020;
-    --surface: #141b2f;
-    --text: #e8ecf6;
-    --muted: #a3adc4;
-    --border: #2a3555;
-    --accent: #7aa2ff;
-    --accent-contrast: #0b1020;
-    --accent-soft: #1d2a52;
-    --danger: #ff9a8f;
-    --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 8px 24px rgba(0, 0, 0, .35);
-  }
+/* Layar HP: ukuran huruf diturunkan */
+@media (max-width: 720px) {
+  :root { --fs-judul: 1.75rem; --fs-sub: 1.25rem; --fs-teks: 1rem; --fs-kecil: .875rem; }
 }

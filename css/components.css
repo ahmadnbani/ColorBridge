@@ -3,92 +3,45 @@
    Bagian-bagian kecil yang bisa dipakai ulang: zona unggah, tombol,
    pilihan tipe, slider, dan pembatas sebelum/sesudah.
    ===================================================== */
+/* Merek dan logo dua lingkaran */
+.brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: var(--fs-sub); color: var(--navy); text-decoration: none; }
+.logo { position: relative; width: 46px; height: 30px; }
+.logo::before, .logo::after { content: ''; position: absolute; top: 0; width: 30px; height: 30px; border-radius: 50%; opacity: .92; }
+.logo::before { left: 0; background: var(--biru); }
+.logo::after { left: 16px; background: var(--oranye); }
 
-/* ---------- Zona unggah ---------- */
-.dropzone {
-  display: grid; justify-items: center; gap: 6px; text-align: center;
-  padding: 24px 16px; border: 2px dashed var(--border); border-radius: 12px;
-  cursor: pointer; color: var(--muted);
-  transition: border-color .15s, background-color .15s;
-}
-.dropzone:hover, .dropzone.is-drag { border-color: var(--accent); background: var(--accent-soft); }
-.dropzone strong { color: var(--text); }
-.dropzone svg { width: 32px; height: 32px; color: var(--accent); }
-.dropzone small { font-size: .8rem; }
-/* Saat input file (tersembunyi) difokus dengan keyboard, tampilkan cincin di label-nya */
-#file:focus-visible + .dropzone { outline: 3px solid var(--accent); outline-offset: 2px; }
+/* Menu */
+.menu { display: flex; gap: 6px; }
+.menu a { padding: 9px 22px; border-radius: var(--pil); font-size: var(--fs-kecil); color: var(--navy); text-decoration: none; }
+.menu a[aria-current="page"] { background: var(--navy); color: var(--putih); font-weight: 700; }
 
-/* ---------- Tombol ---------- */
-.btn {
-  font: inherit; font-weight: 600; padding: 10px 16px; border-radius: 10px;
-  border: 1px solid var(--accent); background: var(--accent); color: var(--accent-contrast);
-  cursor: pointer; transition: transform .1s, opacity .15s;
-}
-.btn:hover:not(:disabled) { transform: translateY(-1px); }
-.btn:disabled { opacity: .45; cursor: not-allowed; }
-.btn.ghost { background: transparent; color: var(--accent); }  /* tombol hanya garis tepi */
-.btn.block { width: 100%; margin-top: 10px; }                   /* tombol selebar kotaknya */
+/* Tombol dan label ciri */
+.tombol { padding: 12px 24px; border-radius: var(--pil); border: 2px solid transparent; font-size: var(--fs-kecil); font-weight: 700; text-decoration: none; }
+.tombol--utama { background: var(--biru); color: var(--putih); }
+.tombol--garis { border-color: var(--navy); color: var(--navy); }
+.ciri { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; }
+.ciri li { padding: 4px 14px; border-radius: var(--pil); background: rgb(255 255 255 / .8); font-size: var(--fs-kecil); color: var(--navy); }
 
-/* ---------- Pilihan tipe (kontrol segmen) ---------- */
-fieldset { border: 0; margin: 0; padding: 0; }
-legend { font-weight: 700; margin-bottom: 8px; padding: 0; }
-
-.seg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.seg-grid label {
-  padding: 10px 8px; text-align: center; border: 1px solid var(--border);
-  border-radius: 10px; cursor: pointer; font-size: .9rem;
-  transition: background-color .15s, border-color .15s;
-}
-.seg-grid label:hover { border-color: var(--accent); }
-/* Pilihan aktif: input radio yang tercentang -> label di sebelahnya diberi gaya */
-.seg-grid input:checked + label {
-  background: var(--accent-soft); border-color: var(--accent); font-weight: 700;
-}
-.seg-grid input:focus-visible + label { outline: 3px solid var(--accent); outline-offset: 2px; }
-
-.hint { margin: 10px 0 0; font-size: .88rem; color: var(--muted); }
-
-/* ---------- Slider tingkat keparahan ---------- */
-.field label { font-weight: 700; display: flex; justify-content: space-between; margin-bottom: 8px; }
-.field input[type="range"] { width: 100%; accent-color: var(--accent); }
-
-/* ---------- Keadaan kosong ---------- */
-.placeholder {
-  display: grid; place-items: center; min-height: 260px; text-align: center; padding: 20px;
-  border: 2px dashed var(--border); border-radius: 12px; color: var(--muted);
+/* Peta: lebarnya ikut tinggi layar supaya tidak keluar layar */
+.peta {
+  width: min(100%, max(320px, calc((100dvh - 230px) * 1.444)));
+  aspect-ratio: 520 / 360;
+  border-radius: 24px;
+  box-shadow: var(--bayang);
+  cursor: crosshair;
+  touch-action: none;   /* geser jari menggerakkan lensa, bukan halaman */
 }
 
-/* ---------- Perbandingan sebelum / sesudah ----------
-   Dua canvas ditumpuk. Canvas "asli" di atas dipotong (clip-path)
-   sampai posisi pembatas, sehingga sisanya memperlihatkan canvas simulasi di bawahnya. */
-.compare {
-  --pos: 50%;                     /* posisi pembatas, diubah lewat JavaScript */
-  position: relative; overflow: hidden; border-radius: 12px;
-  border: 1px solid var(--border); cursor: ew-resize; touch-action: pan-y; user-select: none;
-}
-.compare canvas { display: block; width: 100%; height: auto; } /* gambar selalu muat di kotak */
-.compare .top {
-  position: absolute; inset: 0;
-  clip-path: inset(0 calc(100% - var(--pos)) 0 0);  /* potong sisi kanan */
-}
-.divider {
-  position: absolute; top: 0; bottom: 0; left: var(--pos); width: 3px; margin-left: -1.5px;
-  background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .45); pointer-events: none;
-}
-.knob {
-  position: absolute; top: 50%; left: 50%; width: 36px; height: 36px; margin: -18px 0 0 -18px;
-  border-radius: 50%; background: #fff; color: #0f172a; display: grid; place-items: center;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, .35); font-weight: 700;
-}
-.tag {
-  position: absolute; top: 10px; padding: 4px 10px; border-radius: 999px; font-size: .78rem;
-  font-weight: 700; background: rgba(15, 23, 42, .78); color: #fff; pointer-events: none;
-}
-.tag.left { left: 10px; }
-.tag.right { right: 10px; }
-.compare:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+/* Pilihan tipe di bawah peta */
+.pilihan { border: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.pilihan label { position: relative; cursor: pointer; }
+.pilihan span { display: block; padding: 8px 16px; border-radius: var(--pil); background: var(--putih); font-size: var(--fs-kecil); color: var(--navy); }
+.pilihan input:checked + span { background: var(--navy); color: var(--putih); font-weight: 700; }
+.pilihan input:focus-visible + span { outline: 3px solid var(--biru); outline-offset: 2px; }
+.catatan { font-size: var(--fs-kecil); text-align: center; }
 
-/* ---------- Pesan status ---------- */
-#status { margin: 14px 0 0; font-size: .9rem; color: var(--muted); }
-#status.error { color: var(--danger); font-weight: 600; }
-.note { margin: 6px 0 0; font-size: .8rem; color: var(--muted); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+@media (max-width: 720px) {
+  .menu a { padding: 11px 12px; }
+}

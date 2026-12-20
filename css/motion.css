@@ -1,0 +1,16 @@
+/* Navbar diberi nama sendiri supaya diam, hanya isi halaman yang bergerak */
+.navbar { view-transition-name: navbar; }
+main    { view-transition-name: halaman; }
+
+::view-transition-old(halaman) { animation: keluar 150ms ease-in both; }
+::view-transition-new(halaman) { animation: masuk 250ms ease-out both; }
+
+@keyframes keluar { to { opacity: 0; } }
+@keyframes masuk  { from { opacity: 0; transform: translateY(10px); } }
+
+/* Hormati pengguna yang tidak nyaman dengan gerakan */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) { animation: none !important; }
+}

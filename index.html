@@ -2,107 +2,137 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <!-- viewport: supaya tampilan pas di layar HP (tanpa ini HP menampilkan versi desktop yang diperkecil) -->
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="ColorBridge: simulasi dan koreksi buta warna otomatis di browser.">
-  <title>ColorBridge - Simulasi dan Koreksi Buta Warna</title>
-
-  <!-- Ikon tab dibuat langsung dari SVG (dua lingkaran) supaya tidak ada error 404 untuk favicon -->
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Ccircle cx='13' cy='18' r='10' fill='%232457d6' opacity='.85'/%3E%3Ccircle cx='23' cy='18' r='10' fill='%23f59e0b' opacity='.85'/%3E%3C/svg%3E">
-
-  <!-- URUTAN CSS PENTING: tokens harus pertama karena file lain memakai variabelnya -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ColorBridge</title>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/layout.css">
-  <link rel="stylesheet" href="css/components.css">
-</head>
-
-<body>
-  <header class="site-header">
-    <div class="brand">
-      <!-- Logo sederhana: dua lingkaran yang saling beririsan (dua sudut pandang) -->
-      <svg viewBox="0 0 36 36" aria-hidden="true">
-        <circle cx="13" cy="18" r="10" fill="#2457d6" opacity=".85"/>
-        <circle cx="23" cy="18" r="10" fill="#f59e0b" opacity=".85"/>
-      </svg>
-      <span>ColorBridge</span>
-    </div>
-    <p class="tagline">Menjembatani penglihatan warna normal dan buta warna</p>
-  </header>
-
-  <main class="app">
-    <!-- ================= PANEL KONTROL ================= -->
-    <section class="card controls" aria-labelledby="h-controls">
-      <h2 id="h-controls">Pengaturan</h2>
-
-      <div>
-        <!-- Input file asli disembunyikan, yang tampil adalah label bergaya "zona unggah" -->
-        <input class="sr-only" type="file" id="file" accept="image/*">
-        <label class="dropzone" for="file" id="drop">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 16V4M12 4l-4 4M12 4l4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>
-          </svg>
-          <strong>Tarik gambar ke sini atau klik</strong>
-          <small>PNG, JPG, WebP - maks. 10 MB</small>
-        </label>
-        <button type="button" class="btn ghost block" id="btnSample">Pakai gambar contoh</button>
-      </div>
-
-      <fieldset>
-        <legend>Tipe buta warna</legend>
-        <div class="seg-grid">
-          <input class="sr-only" type="radio" name="type" id="t1" value="protanopia">
-          <label for="t1">Protanopia</label>
-          <input class="sr-only" type="radio" name="type" id="t2" value="deuteranopia" checked>
-          <label for="t2">Deuteranopia</label>
-          <input class="sr-only" type="radio" name="type" id="t3" value="tritanopia">
-          <label for="t3">Tritanopia</label>
-          <input class="sr-only" type="radio" name="type" id="t4" value="akromatopsia">
-          <label for="t4">Akromatopsia</label>
-        </div>
-        <p class="hint" id="typeInfo"></p>
-      </fieldset>
-
-      <div class="field">
-        <label for="sev">Tingkat keparahan <output id="sevOut">100%</output></label>
-        <input type="range" id="sev" min="0" max="100" step="5" value="100">
-      </div>
-    </section>
-
-    <!-- ================= PANEL HASIL ================= -->
-    <section class="card" aria-labelledby="h-result">
-      <div class="result-head">
-        <h2 id="h-result">Hasil simulasi</h2>
-        <button type="button" class="btn" id="btnDownload" disabled>Unduh PNG</button>
-      </div>
-
-      <div class="placeholder" id="placeholder">
-        <p>Belum ada gambar.<br>Unggah gambar atau pakai gambar contoh untuk memulai.</p>
-      </div>
-
-      <!-- hidden = disembunyikan sampai ada gambar -->
-      <div class="compare" id="compare" hidden>
-        <canvas id="cvSim"></canvas>               <!-- hasil simulasi (di bawah) -->
-        <canvas id="cvOrig" class="top"></canvas>  <!-- gambar asli (di atas, dipotong) -->
-        <div class="divider" aria-hidden="true"><span class="knob">&#8646;</span></div>
-        <span class="tag left">Asli</span>
-        <span class="tag right" id="tagSim">Simulasi</span>
-        <!-- Slider tak terlihat: supaya pembatas bisa digerakkan dengan keyboard / pembaca layar -->
-        <input class="sr-only" type="range" id="split" min="0" max="100" value="50"
-               aria-label="Posisi pembatas antara gambar asli dan hasil simulasi">
-      </div>
-
-      <p id="status" role="status" aria-live="polite"></p>
-      <p class="note">Simulasi adalah pendekatan, bukan persis apa yang dilihat setiap penderita.</p>
-    </section>
-  </main>
-
-  <noscript>Aplikasi ini membutuhkan JavaScript. Aktifkan JavaScript di browser Anda.</noscript>
-
-  <!-- type="module" = file JavaScript boleh memakai import/export.
-       Hanya jalan lewat Live Server (bukan klik dua kali file). Modul otomatis
-       dijalankan SETELAH halaman selesai dibaca, jadi aman ditaruh di sini. -->
+  <link rel="stylesheet" href="css/beranda.css">
   <script type="module" src="js/main.js"></script>
+</head>
+<body>
+<main>
+  <div class="awal">
+    <header class="navbar">
+      <a class="brand" href="index.html"><span class="logo" role="img" aria-label="Logo ColorBridge"></span>ColorBridge</a>
+      <nav class="menu" aria-label="Menu utama"><a href="index.html" aria-current="page">Beranda</a><a href="studio.html">Studio</a><a href="#">Belajar</a><a href="#">Tentang</a></nav>
+    </header>
+
+    <div class="hero">
+      <div>
+        <h1>Gambar yang sama, dua cara melihatnya.</h1>
+        <p>ColorBridge mensimulasikan bagaimana penderita buta warna melihat sebuah gambar, lalu memperbaikinya secara otomatis supaya warna yang menyatu bisa dibedakan lagi. Geser lensa di peta untuk mencoba.</p>
+        <div class="aksi"><a class="tombol biru" href="studio.html">Coba di Studio</a><a class="tombol garis" href="#">Pelajari dulu</a></div>
+        <ul class="ciri"><li>4 tipe buta warna</li><li>Koreksi otomatis</li><li>Diproses di browser</li></ul>
+      </div>
+      <div>
+        <svg class="peta" id="peta" viewBox="0 0 600 450" tabindex="0" role="img" aria-label="Peta rute dengan lensa simulasi. Geser lensa dengan tombol panah.">
+          <defs>
+            <filter id="sim" x="0" y="0" width="600" height="450" filterUnits="userSpaceOnUse" color-interpolation-filters="linearRGB"><feColorMatrix id="matriks" type="matrix"/></filter>
+            <clipPath id="klip"><circle id="klip-lensa" cx="330" cy="230" r="100"/></clipPath>
+          </defs>
+          <image href="assets/peta.svg" width="600" height="450"/>
+          <g clip-path="url(#klip)"><image href="assets/peta.svg" width="600" height="450" filter="url(#sim)"/></g>
+          <circle id="bingkai" cx="330" cy="230" r="100" fill="none" stroke="#fff" stroke-width="5"/>
+          <g id="label-lensa" transform="translate(330 230)">
+            <rect x="-73" y="112" width="146" height="36" rx="18" fill="#10243a"/>
+            <text id="nama-tipe" y="136" text-anchor="middle" fill="#fff" font-size="16" font-weight="700">Deuteranopia</text>
+          </g>
+        </svg>
+        <fieldset class="pilihan">
+          <legend class="sr-only">Tipe buta warna di lensa</legend>
+          <label><input class="sr-only" type="radio" name="tipe" value="deuteranopia" checked><span>Deuteranopia</span></label>
+          <label><input class="sr-only" type="radio" name="tipe" value="protanopia"><span>Protanopia</span></label>
+          <label><input class="sr-only" type="radio" name="tipe" value="tritanopia"><span>Tritanopia</span></label>
+          <label><input class="sr-only" type="radio" name="tipe" value="akromatopsia"><span>Akromatopsia</span></label>
+        </fieldset>
+      </div>
+    </div>
+  </div>
+
+  <section class="bagian jalur">
+    <h2>Dua cara memakai ColorBridge</h2>
+    <p class="pengantar">Pilih jalur yang sesuai kebutuhanmu. Keduanya memakai mesin yang sama: simulasi sudut pandang, koreksi otomatis, dan penjelasan tentang kenapa hasilnya begitu.</p>
+    <div class="dua">
+      <article class="kartu gelap">
+        <h3>Saya ingin tahu bagaimana mereka melihat</h3>
+        <p>Lihat dunia lewat mata penderita protanopia, deuteranopia, tritanopia, dan akromatopsia, lalu pelajari kenapa warna bisa berubah sebanyak itu. Cocok untuk siapa pun yang ingin berempati, mengajar, atau mendesain dengan lebih peka.</p>
+        <ul class="ciri"><li>Lensa interaktif</li><li>Empat tipe</li><li>Intip proses</li></ul>
+        <a class="tombol garis" href="#">Buka Belajar</a>
+      </article>
+      <article class="kartu oranye">
+        <h3>Saya butuh gambar yang bisa dibaca</h3>
+        <p>Unggah gambar, lalu ColorBridge memperbaiki warnanya otomatis dan menjelaskan kenapa metode itu dipilih. Tanpa pengaturan rumit, tanpa perlu paham teori warna.</p>
+        <ul class="ciri"><li>Unggah</li><li>Koreksi otomatis</li><li>Alasan metode</li></ul>
+        <a class="tombol navy" href="studio.html">Buka Studio</a>
+      </article>
+    </div>
+  </section>
+
+  <section class="bagian contoh">
+    <div>
+      <h2>Dua lampu status, satu masalah.</h2>
+      <p>Merah dan hijau yang sama terangnya tampak hampir sama bagi penderita deuteranopia. Setelah koreksi, merah digelapkan dan hijau diterangkan, ditambah simbol silang dan centang supaya maknanya tidak lagi bergantung pada warna.</p>
+      <p><b>Kontras antar lampu naik dari 1,13 menjadi 2,45, dan perbedaan warna (ΔE) dari 15,8 menjadi 28,2.</b></p>
+      <p>Begitulah ColorBridge bekerja pada setiap gambar: mencoba beberapa metode koreksi, menilai hasilnya dengan angka, lalu memilih yang paling pas. Angka di sini dari hitungan awal; di Studio dihitung langsung dari gambarmu.</p>
+    </div>
+    <div>
+      <div class="putih papan">
+        <div>
+          <h3>Sebelum</h3>
+          <span>Penglihatan normal</span>
+          <div class="deret"><i class="lampu" style="--w:#c62828">Gagal</i><i class="lampu" style="--w:#2e7d32">Berhasil</i></div>
+          <span>Deuteranopia</span>
+          <div class="deret"><i class="lampu" style="--w:#817420">Gagal</i><i class="lampu" style="--w:#756b38">Berhasil</i></div>
+        </div>
+        <div>
+          <h3>Sesudah koreksi</h3>
+          <span>Penglihatan normal</span>
+          <div class="deret"><i class="lampu" style="--w:#970007" data-s="✕">Gagal</i><i class="lampu" style="--w:#58a556" data-s="✓">Berhasil</i></div>
+          <span>Deuteranopia</span>
+          <div class="deret"><i class="lampu" style="--w:#5f5300" data-s="✕">Gagal</i><i class="lampu" style="--w:#9d915b" data-s="✓">Berhasil</i></div>
+        </div>
+      </div>
+      <div class="putih alasan">
+        <h3>Mengapa metode ini dipilih?</h3>
+        <span>Contoh dengan bobot ΔE 0,4; kontras 0,3; kealamian 0,3</span>
+        <div class="baris"><span>Daltonisasi</span><s style="--n:30%;--c:#a9c4da"></s><b>0,10</b></div>
+        <div class="baris"><span>Pergeseran hue</span><s style="--n:82%;--c:#7fa6c4"></s><b>0,27</b></div>
+        <div class="baris"><b>Terang-gelap</b><s style="--n:100%;--c:#0072b2"></s><b>0,33</b><em>Dipilih</em></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bagian fakta">
+    <div class="atas">
+      <h2>Buta warna jarang berarti dunia tampak abu-abu, sebab kebanyakan penderita masih bisa melihat warna.</h2>
+      <div>
+        <p>Kebanyakan penderita tetap melihat warna, tetapi sulit membedakan pasangan tertentu, yang paling sering merah dengan hijau.</p>
+        <p>Penyebabnya ada di sel kerucut mata: sel L, M, dan S peka pada rentang warna yang berbeda. Pada protanopia sel L tidak bekerja, pada deuteranopia sel M, dan pada tritanopia sel S.</p>
+        <p>Simulasi hanyalah pendekatan, dan koreksi tidak mengembalikan penglihatan warna. ColorBridge membantu membedakan, bukan menyembuhkan.</p>
+      </div>
+    </div>
+    <h3>Sel kerucut mana yang tidak bekerja?</h3>
+    <ul class="empat">
+      <li><i>L</i><b>Protanopia</b>Sel kerucut L (peka merah) tidak bekerja. Merah tampak gelap dan mudah tertukar dengan hijau.</li>
+      <li><i>M</i><b>Deuteranopia</b>Sel kerucut M (peka hijau) tidak bekerja. Merah dan hijau sulit dibedakan.</li>
+      <li><i>S</i><b>Tritanopia</b>Sel kerucut S (peka biru) tidak bekerja. Biru dan kuning sulit dibedakan.</li>
+      <li><i>LMS</i><b>Akromatopsia</b>Ketiga sel kerucut hampir tidak bekerja. Dunia tampak abu-abu; kondisi ini jauh lebih jarang.</li>
+    </ul>
+  </section>
+
+  <section class="bagian ajakan">
+    <h2>Coba dengan gambarmu sendiri.</h2>
+    <p>Gambar diproses di browser dan tidak dikirim ke mana pun. Unggah, pilih tipe buta warna, dan lihat hasilnya.</p>
+    <ol class="langkah">
+      <li><i>1</i><b>Unggah gambar</b>Foto, poster, grafik, atau tangkapan layar desainmu.</li>
+      <li><i>2</i><b>Pilih tipe</b>Protanopia, deuteranopia, tritanopia, atau akromatopsia.</li>
+      <li><i>3</i><b>Terima hasil</b>Satu gambar terkoreksi beserta alasan metodenya.</li>
+    </ol>
+    <a class="tombol terang" href="studio.html">Coba di Studio</a>
+    <ul class="ciri"><li>Tanpa akun</li><li>Diproses di browser</li><li>Empat tipe buta warna</li></ul>
+    <small>ColorBridge dibuat oleh tim Duhlupanamanya untuk Tugas Besar Sistem Multimedia.</small>
+  </section>
+</main>
 </body>
 </html>

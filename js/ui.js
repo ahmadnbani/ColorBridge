@@ -3,176 +3,79 @@
 // Menghubungkan tampilan (HTML) dengan perhitungan (simulate.js, dst).
 // Modul dijalankan setelah halaman selesai dibaca, jadi elemen HTML sudah ada.
 // =====================================================
-import { simulateImageData } from './simulate.js';
+// Studio: menerima gambar, menampilkannya, menyimpan pilihan pengguna
+const MAKS_UKURAN = 10 * 1024 * 1024;   // 10 MB
+const MAKS_SISI = 1600;                 // sisi terpanjang gambar (px)
+const JENIS = ['image/png', 'image/jpeg', 'image/webp'];
 
-const MAX_WIDTH = 1280;             // gambar lebih lebar dari ini dikecilkan dulu (supaya cepat)
-const MAX_BYTES = 10 * 1024 * 1024; // batas ukuran file 10 MB
+const $ = id => document.getElementById(id);
+const input = $('berkas'), kotak = $('kotak');
+const kanvas = $('kanvas'), pengaturan = $('pengaturan'), parah = $('parah');
 
-const TYPE_INFO = {
-  protanopia:   'Sel kerucut L (peka merah) tidak berfungsi. Merah tampak gelap dan sulit dibedakan dari hijau.',
-  deuteranopia: 'Sel kerucut M (peka hijau) tidak berfungsi. Merah dan hijau sulit dibedakan.',
-  tritanopia:   'Sel kerucut S (peka biru) tidak berfungsi. Biru dan kuning sulit dibedakan.',
-  akromatopsia: 'Hampir tidak ada penglihatan warna. Dunia tampak dalam skala abu-abu.'
-};
-const TYPE_NAME = {
-  protanopia: 'Protanopia', deuteranopia: 'Deuteranopia',
-  tritanopia: 'Tritanopia', akromatopsia: 'Akromatopsia'
-};
+// Data Studio. Langkah 3 (simulasi) akan membaca dari sini
+export const keadaan = { piksel: null, tipe: 'deuteranopia', keparahan: 100 };
 
-// Ambil elemen HTML sekali saja
-const $ = (id) => document.getElementById(id);
-const el = {
-  file: $('file'), drop: $('drop'), sample: $('btnSample'), download: $('btnDownload'),
-  sev: $('sev'), sevOut: $('sevOut'), typeInfo: $('typeInfo'),
-  placeholder: $('placeholder'), compare: $('compare'),
-  cvOrig: $('cvOrig'), cvSim: $('cvSim'), tagSim: $('tagSim'),
-  split: $('split'), status: $('status')
-};
+// Beri tahu modul lain bahwa ada yang berubah
+const kabari = () => document.dispatchEvent(new CustomEvent('studio:berubah', { detail: keadaan }));
 
-// State = data yang sedang dipakai aplikasi
-const state = { orig: null, type: 'deuteranopia', severity: 1 };
-
-function setStatus(text, isError = false) {
-  el.status.textContent = text;
-  el.status.classList.toggle('error', isError);
+// Ganti tulisan di kotak unggah, salah = true untuk warna peringatan
+function pesan(judul, keterangan, salah = false) {
+  $('kotak-judul').textContent = judul;
+  $('kotak-ket').textContent = keterangan;
+  kotak.classList.toggle('kotak--salah', salah);
 }
 
-// Terima gambar (sudah di canvas asli), simpan datanya, lalu tampilkan hasil
-function useCanvasAsOriginal(w, h) {
-  state.orig = el.cvOrig.getContext('2d').getImageData(0, 0, w, h);
-  el.cvSim.width = w;
-  el.cvSim.height = h;
-  el.placeholder.hidden = true;
-  el.compare.hidden = false;
-  el.download.disabled = false;
-  render();
-}
-
-// Proses simulasi lalu gambar ke canvas hasil
-function render() {
-  if (!state.orig) return;
-  const t0 = performance.now();
-  const out = simulateImageData(state.orig, state.type, state.severity);
-  el.cvSim.getContext('2d').putImageData(out, 0, 0);
-  const ms = Math.round(performance.now() - t0);
-  const label = TYPE_NAME[state.type] + ' ' + Math.round(state.severity * 100) + '%';
-  el.tagSim.textContent = 'Simulasi: ' + label;
-  setStatus(label + ' - ' + state.orig.width + ' x ' + state.orig.height + ' px - diproses ' + ms + ' ms');
-}
-
-// Muat file gambar dari komputer pengguna
-async function loadFile(file) {
+async function muat(file) {
   if (!file) return;
-  if (!file.type.startsWith('image/')) { setStatus('File harus berupa gambar.', true); return; }
-  if (file.size > MAX_BYTES) { setStatus('Ukuran file maksimal 10 MB.', true); return; }
+  if (!JENIS.includes(file.type)) return pesan('File harus berupa gambar.', 'Pilih PNG, JPG, atau WebP.', true);
+  if (file.size > MAKS_UKURAN) return pesan('File lebih dari 10 MB.', 'Kecilkan dulu, lalu coba lagi.', true);
+
+  let bitmap;
   try {
-    const bmp = await createImageBitmap(file);           // decode gambar
-    const scale = Math.min(1, MAX_WIDTH / bmp.width);    // jangan memperbesar gambar kecil
-    const w = Math.round(bmp.width * scale);
-    const h = Math.round(bmp.height * scale);
-    el.cvOrig.width = w;
-    el.cvOrig.height = h;
-    el.cvOrig.getContext('2d').drawImage(bmp, 0, 0, w, h);
-    bmp.close();
-    useCanvasAsOriginal(w, h);
-  } catch (err) {
-    setStatus('Gambar tidak dapat dibaca. Coba file lain.', true);
-  }
-}
-
-// Gambar contoh: batang pelangi + pasangan merah/hijau yang sulit dibedakan
-function drawSample() {
-  const w = 960, h = 540;
-  el.cvOrig.width = w;
-  el.cvOrig.height = h;
-  const ctx = el.cvOrig.getContext('2d');
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(0, 0, w, h);
-
-  for (let x = 0; x < w; x++) {                     // batang pelangi (hue 0-360)
-    ctx.fillStyle = 'hsl(' + Math.round((x / w) * 360) + ' 85% 50%)';
-    ctx.fillRect(x, 0, 1, 120);
+    bitmap = await createImageBitmap(file);   // gagal kalau file rusak
+  } catch {
+    return pesan('Gambar tidak bisa dibaca.', 'Coba file yang lain.', true);
   }
 
-  const blocks = [                                  // pasangan warna yang sering bermasalah
-    ['#c62828', 'Gagal'], ['#2e7d32', 'Berhasil'],
-    ['#f9a825', 'Peringatan'], ['#6d7a1f', 'Zaitun'],
-    ['#1565c0', 'Biru'], ['#7b1fa2', 'Ungu']
-  ];
-  const bw = w / blocks.length;
-  blocks.forEach((b, i) => {
-    ctx.fillStyle = b[0];
-    ctx.fillRect(i * bw + 8, 150, bw - 16, 330);
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 28px system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(b[1], i * bw + bw / 2, 330);
-  });
-  useCanvasAsOriginal(w, h);
+  // perkecil gambar besar supaya pemrosesan nanti tetap cepat
+  const skala = Math.min(1, MAKS_SISI / Math.max(bitmap.width, bitmap.height));
+  kanvas.width = Math.max(1, Math.round(bitmap.width * skala));
+  kanvas.height = Math.max(1, Math.round(bitmap.height * skala));
+  const ctx = kanvas.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(bitmap, 0, 0, kanvas.width, kanvas.height);
+  bitmap.close();
+
+  keadaan.piksel = ctx.getImageData(0, 0, kanvas.width, kanvas.height);
+  kanvas.hidden = false;
+  $('kosong').hidden = true;
+  pengaturan.disabled = false;
+  pesan(file.name, 'Klik atau tarik file lain untuk mengganti');
+  kabari();
 }
 
-// Pembatas sebelum/sesudah (0..100)
-function setSplit(percent) {
-  percent = Math.max(0, Math.min(100, percent));
-  el.compare.style.setProperty('--pos', percent + '%');
-  el.split.value = percent;
-}
+// Pilih lewat klik
+input.addEventListener('change', () => {
+  muat(input.files[0]);
+  input.value = '';   // supaya file yang sama bisa dipilih lagi
+});
 
-// Pasang semua event (reaksi terhadap aksi pengguna). Dipanggil sekali dari main.js.
-export function initUI() {
-  el.file.addEventListener('change', () => loadFile(el.file.files[0]));
-  el.sample.addEventListener('click', drawSample);
+// Tarik dan lepas. Baris pertama mencegah browser membuka file yang salah jatuh
+['dragover', 'drop'].forEach(j => window.addEventListener(j, e => e.preventDefault()));
+kotak.addEventListener('dragover', () => kotak.classList.add('kotak--tarik'));
+kotak.addEventListener('dragleave', e => {
+  if (!kotak.contains(e.relatedTarget)) kotak.classList.remove('kotak--tarik');
+});
+kotak.addEventListener('drop', e => {
+  kotak.classList.remove('kotak--tarik');
+  muat(e.dataTransfer.files[0]);
+});
 
-  // Seret dan lepas
-  ['dragenter', 'dragover'].forEach((ev) =>
-    el.drop.addEventListener(ev, (e) => { e.preventDefault(); el.drop.classList.add('is-drag'); }));
-  ['dragleave', 'drop'].forEach((ev) =>
-    el.drop.addEventListener(ev, (e) => { e.preventDefault(); el.drop.classList.remove('is-drag'); }));
-  el.drop.addEventListener('drop', (e) => loadFile(e.dataTransfer.files[0]));
-
-  // Ganti tipe buta warna
-  document.querySelectorAll('input[name="type"]').forEach((radio) => {
-    radio.addEventListener('change', () => {
-      state.type = radio.value;
-      el.typeInfo.textContent = TYPE_INFO[state.type];
-      render();
-    });
-  });
-
-  // Geser tingkat keparahan
-  el.sev.addEventListener('input', () => {
-    state.severity = el.sev.value / 100;
-    el.sevOut.textContent = el.sev.value + '%';
-    render();
-  });
-
-  // Pembatas: drag dengan mouse/jari (pointer events), slider tersembunyi untuk keyboard
-  let dragging = false;
-  function moveFromEvent(e) {
-    const rect = el.compare.getBoundingClientRect();
-    setSplit(((e.clientX - rect.left) / rect.width) * 100);
+// Tipe dan keparahan
+pengaturan.addEventListener('input', e => {
+  if (e.target.name === 'tipe') keadaan.tipe = e.target.value;
+  if (e.target === parah) {
+    keadaan.keparahan = Number(parah.value);
+    $('parah-nilai').textContent = `${parah.value}%`;
   }
-  el.compare.addEventListener('pointerdown', (e) => {
-    dragging = true;
-    el.compare.setPointerCapture(e.pointerId);
-    moveFromEvent(e);
-  });
-  el.compare.addEventListener('pointermove', (e) => { if (dragging) moveFromEvent(e); });
-  el.compare.addEventListener('pointerup', () => { dragging = false; });
-  el.split.addEventListener('input', () => setSplit(Number(el.split.value)));
-
-  // Unduh hasil simulasi sebagai PNG (PNG tidak mengubah nilai piksel)
-  el.download.addEventListener('click', () => {
-    el.cvSim.toBlob((blob) => {
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'colorbridge-' + state.type + '-' + Math.round(state.severity * 100) + '.png';
-      a.click();
-      URL.revokeObjectURL(a.href);
-    }, 'image/png');
-  });
-
-  // Keadaan awal
-  el.typeInfo.textContent = TYPE_INFO[state.type];
-  setStatus('Pilih gambar untuk memulai.');
-}
+  kabari();
+});

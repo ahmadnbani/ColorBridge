@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Studio · ColorBridge</title>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/beranda.css">
+  <link rel="stylesheet" href="css/studio.css">
+  <script type="module" src="js/studio.js"></script>
+</head>
+<body class="studio-halaman">
+<div class="awal">
+  <header class="navbar">
+    <a class="brand" href="index.html"><span class="logo" role="img" aria-label="Logo ColorBridge"></span>ColorBridge</a>
+    <nav class="menu" aria-label="Menu utama"><a href="index.html">Beranda</a><a href="studio.html" aria-current="page">Studio</a><a href="#">Belajar</a><a href="#">Tentang</a></nav>
+  </header>
+
+  <main class="studio">
+    <aside class="kiri">
+      <div><h1>Studio</h1><p>Unggah, pilih tipe, lihat hasilnya.</p></div>
+
+      <div class="nomor"><i>1</i>Gambar</div>
+      <label class="kotak" id="kotak">
+        <input class="sr-only" type="file" id="berkas" accept="image/png,image/jpeg,image/webp">
+        <span class="kotak-teks" aria-live="polite"><strong id="kotak-judul">Tarik atau klik di sini</strong><span id="kotak-ket">PNG, JPG, WebP, maks. 10 MB</span></span>
+      </label>
+      <div class="dipakai" id="dipakai" hidden>
+        <canvas id="c-thumb" width="608" height="220"></canvas>
+        <div><span id="nama-berkas"></span><label class="ganti" for="berkas">Ganti</label></div>
+      </div>
+
+      <fieldset id="pengaturan" disabled>
+        <legend class="sr-only">Tipe buta warna dan keparahan</legend>
+        <div class="nomor"><i>2</i>Tipe buta warna</div>
+        <label class="tipe"><input class="sr-only" type="radio" name="tipe" value="protanopia" autocomplete="off"><span class="titik" style="--a:#5f5520;--b:#7f7222"></span><span><b>Protanopia</b><small>Sel L tidak bekerja</small></span></label>
+        <label class="tipe"><input class="sr-only" type="radio" name="tipe" value="deuteranopia" autocomplete="off" checked><span class="titik" style="--a:#817420;--b:#756b38"></span><span><b>Deuteranopia</b><small>Sel M tidak bekerja</small></span></label>
+        <label class="tipe"><input class="sr-only" type="radio" name="tipe" value="tritanopia" autocomplete="off"><span class="titik" style="--a:#d5002f;--b:#1f7a6c"></span><span><b>Tritanopia</b><small>Sel S tidak bekerja</small></span></label>
+        <label class="tipe"><input class="sr-only" type="radio" name="tipe" value="akromatopsia" autocomplete="off"><span class="titik" style="--a:#6b6b6b;--b:#6b6b6b"></span><span><b>Akromatopsia</b><small>Hampir tanpa warna</small></span></label>
+        <div class="nomor parah"><span><i>3</i>Keparahan</span><output id="parah-nilai">100%</output></div>
+        <input type="range" id="parah" min="0" max="100" step="10" value="100" autocomplete="off" aria-label="Keparahan">
+        <div class="ujung"><span>Ringan</span><span>Berat</span></div>
+      </fieldset>
+    </aside>
+
+    <section class="kolom">
+      <div class="bilah">
+        <fieldset class="grup"><legend class="sr-only">Gambar yang ditampilkan</legend>
+          <label><input class="sr-only" type="radio" name="tampil" value="koreksi" checked><span>Koreksi</span></label>
+          <label><input class="sr-only" type="radio" name="tampil" value="simulasi"><span>Simulasi</span></label>
+          <label><input class="sr-only" type="radio" name="tampil" value="asli"><span>Asli</span></label>
+        </fieldset>
+        <fieldset class="grup" id="g-mode"><legend class="sr-only">Cara membandingkan</legend>
+          <label><input class="sr-only" type="radio" name="mode" value="lensa" checked><span>Lensa</span></label>
+          <label><input class="sr-only" type="radio" name="mode" value="pembatas"><span>Pembatas</span></label>
+        </fieldset>
+      </div>
+
+      <div class="kanvas" id="kanvas-besar" data-mode="lensa" data-tampil="koreksi">
+        <div class="panggung">
+          <div class="kosong" id="kosong"><h2>Mulai dari sebuah gambar</h2><p>Tarik gambar ke kotak di panel kiri, atau klik kotaknya.</p></div>
+          <div class="bingkai" id="bingkai" hidden>
+            <canvas id="c-dasar" aria-label="Gambar kamu"></canvas>
+            <canvas id="c-atas" aria-label="Gambar seperti dilihat penderita"></canvas>
+            <span class="cincin"></span><span class="garis-bagi"></span><span class="label-lensa">Dilihat penderita</span>
+          </div>
+        </div>
+        <aside class="titik-warna">
+          <b>Titik warna</b>
+          <p>Ketuk gambar. Lingkaran besar = warna asli, lingkaran kecil = dilihat penderita.</p>
+          <ul id="daftar"></ul>
+        </aside>
+      </div>
+
+      <div class="strip">
+        <button class="mini" data-tipe="deuteranopia" aria-pressed="true" disabled><canvas width="390" height="156"></canvas><span>Deuteranopia</span></button>
+        <button class="mini" data-tipe="protanopia" aria-pressed="false" disabled><canvas width="390" height="156"></canvas><span>Protanopia</span></button>
+        <button class="mini" data-tipe="tritanopia" aria-pressed="false" disabled><canvas width="390" height="156"></canvas><span>Tritanopia</span></button>
+        <button class="mini" data-tipe="akromatopsia" aria-pressed="false" disabled><canvas width="390" height="156"></canvas><span>Akromatopsia</span></button>
+      </div>
+
+      <div class="hasil">
+        <div><small>Metode dipilih</small><strong id="h-metode">–</strong><p id="h-desc">Unggah gambar untuk melihat metode terbaiknya.</p></div>
+        <div class="skor"><small>Skor tiap metode</small><div id="baris-skor"></div><small id="h-kontras"></small></div>
+        <div class="aksi-hasil">
+          <button class="tombol terang" id="unduh">Unduh hasil</button>
+          <button class="tombol garis" id="banding">Perbandingan</button>
+          <button class="tautan" id="lihat">Lihat detail</button>
+        </div>
+      </div>
+
+      <section class="detail" id="detail" role="dialog" aria-labelledby="d-judul" hidden>
+        <div class="d-kepala"><h2 id="d-judul"></h2><button class="tombol garis" id="tutup">Tutup</button></div>
+        <p>Setiap metode disimulasikan sesuai tipe, lalu dinilai dengan tiga angka. Skor dari bobot ΔE 0,4; kontras 0,3; ubah warna 0,3. Angka dihitung dari gambarmu.</p>
+        <table><thead><tr><th>Metode</th><th>ΔE</th><th>Kontras</th><th>Ubah warna</th><th>Skor</th></tr></thead><tbody id="d-tabel"></tbody></table>
+        <div class="d-kartu"><div><small>ΔE antar pasangan warna</small><span id="d-de"></span></div><div><small>Kontras antar pasangan warna</small><span id="d-kon"></span></div></div>
+      </section>
+    </section>
+  </main>
+</div>
+</body>
+</html>
