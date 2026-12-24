@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Belajar · ColorBridge</title>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/beranda.css">   <!-- dipinjam untuk navbar dan latar -->
+  <link rel="stylesheet" href="css/belajar.css">
+  <link rel="stylesheet" href="css/animasi.css">
+  <script src="js/animasi.js"></script>
+  <script type="module" src="js/belajar.js"></script>
+</head>
+<body class="belajar-halaman">
+<div class="awal">
+  <header class="navbar">
+    <a class="brand" href="index.html"><span class="logo" role="img" aria-label="Logo ColorBridge"></span>ColorBridge</a>
+    <nav class="menu" aria-label="Menu utama"><a href="index.html">Beranda</a><a href="studio.html">Studio</a><a href="belajar.html" aria-current="page">Belajar</a><a href="tentang.html">Tentang</a></nav>
+  </header>
+
+  <main class="belajar">
+    <nav class="daftar" aria-label="Daftar bab">
+      <div><strong class="judul-daftar">Belajar</strong><p>Lima bab singkat.</p></div>
+      <ol>
+        <li><button class="bab" data-ke="1"><i>1</i>Cara mata melihat warna</button></li>
+        <li><button class="bab" data-ke="2"><i>2</i>Empat tipe</button></li>
+        <li><button class="bab" data-ke="3"><i>3</i>Intip proses</button></li>
+        <li><button class="bab" data-ke="4"><i>4</i>Kalau kamu membuat desain</button></li>
+        <li><button class="bab" data-ke="5"><i>5</i>Pertanyaan umum</button></li>
+      </ol>
+      <div class="progres"><span id="prog-teks">Bab 1 dari 5</span><div class="lintasan"><div id="prog"></div></div></div>
+    </nav>
+
+    <div class="isi-bab">
+      <!-- BAB 1 -->
+      <section class="isi" data-bab="1">
+        <header class="kepala"><h1>Cara mata melihat warna</h1><p>Di retina mata ada tiga jenis sel penangkap warna (sel kerucut). Otak membandingkan ketiganya untuk menentukan warna.</p></header>
+        <div class="sel-baris">
+          <div class="sel-chip">
+            <button class="chip" data-sel="L" aria-pressed="false"><span class="garis g-penuh"></span><span class="chip-teks">Sel L (merah)</span></button>
+            <button class="chip" data-sel="M" aria-pressed="false"><span class="garis g-putus"></span><span class="chip-teks">Sel M (hijau)</span></button>
+            <button class="chip" data-sel="S" aria-pressed="false"><span class="garis g-titik"></span><span class="chip-teks">Sel S (biru)</span></button>
+          </div>
+          <small>Ilustrasi, bukan data pengukuran</small>
+        </div>
+        <div class="diagram">
+          <div class="kurva">
+            <svg viewBox="0 0 856 190" preserveAspectRatio="none" role="img" aria-label="Grafik tiga kurva kepekaan sel L, M, dan S terhadap warna cahaya">
+              <path id="k-S" class="k-S" fill="none"/><path id="k-M" class="k-M" fill="none"/><path id="k-L" class="k-L" fill="none"/>
+            </svg>
+            <span class="penanda" id="p-L" style="--c:#d55e00">L</span><span class="penanda" id="p-M" style="--c:#009e73">M</span><span class="penanda" id="p-S" style="--c:#0072b2">S</span>
+          </div>
+          <div class="sumbu" aria-hidden="true"><span style="left:3%">400</span><span style="left:18.8%">450</span><span style="left:34.6%">500</span><span style="left:50.4%">550</span><span style="left:66.1%">600</span><span style="left:81.9%">650</span><span class="akhir">700 nm</span></div>
+          <div class="batang-warna"><b>Warna aslinya</b><div class="spektrum" id="spek-asli"></div></div>
+          <div class="batang-warna"><b id="label-lihat">Yang kamu lihat dengan tiga sel lengkap</b><div class="spektrum" id="spek-lihat"></div></div>
+        </div>
+      </section>
+
+      <!-- BAB 2, 3, 5: menyusul -->
+      <section class="isi belum" data-bab="2" hidden><header class="kepala"><h1>Empat tipe</h1><p>Ada empat cara warna berubah, tergantung sel mana yang tidak berfungsi.</p></header><p class="catatan-belum">Isi bab ini menyusul.</p></section>
+      <section class="isi belum" data-bab="3" hidden><header class="kepala"><h1>Intip proses</h1><p>Dari gambar biasa sampai hasil akhir, ada enam tahap. Bagian teknis boleh dilewati.</p></header><p class="catatan-belum">Isi bab ini menyusul.</p></section>
+      <section class="isi belum" data-bab="5" hidden><header class="kepala"><h1>Pertanyaan umum</h1><p>Hal-hal yang paling sering ditanyakan, dijawab singkat.</p></header><p class="catatan-belum">Isi bab ini menyusul.</p></section>
+
+      <!-- BAB 4: dua baris, lebar kartu mengikuti Figma -->
+      <section class="isi" data-bab="4" hidden>
+        <header class="kepala"><h1>Kalau kamu membuat desain</h1><p>Lima kebiasaan kecil agar desainmu terbaca lebih banyak orang.</p></header>
+        <div class="tips">
+          <div class="baris b1">
+            <article class="tip t1">
+              <strong>Jangan andalkan warna saja</strong>
+              <p>Tambahkan ikon, teks, atau bentuk, supaya maknanya tetap terbaca walau warnanya tampak sama.</p>
+              <div class="lampu-dua"><span class="lampu" style="--w:#970007" data-s="✕">Gagal</span><span class="lampu ok" style="--w:#58a556" data-s="✓">Berhasil</span></div>
+            </article>
+            <article class="tip t2">
+              <strong>Beri label atau pola</strong>
+              <p>Garis, titik, atau tulisan langsung di grafik membantu membedakan data tanpa mengandalkan warna.</p>
+              <div class="pola"><i class="garis-pola"></i><i class="titik-pola"></i><i class="blok"></i></div>
+            </article>
+          </div>
+          <div class="baris b2">
+            <article class="tip t3">
+              <strong>Jaga kontras teks</strong>
+              <p>Selisih terang-gelap teks dan latar minimal 4,5 banding 1, supaya tetap terbaca.</p>
+              <div class="kontras"><span class="aa terang">Aa</span><span class="aa gelap">Aa</span><span class="rasio">4,5 : 1</span></div>
+            </article>
+            <article class="tip t4">
+              <strong>Pilih palet yang aman</strong>
+              <p>Pakai palet warna yang dirancang peneliti agar tetap bisa dibedakan penderita buta warna.</p>
+              <div class="palet"><i style="background:#e69f00"></i><i style="background:#56b4e9"></i><i style="background:#009e73"></i><i style="background:#f0e442"></i><i style="background:#0072b2"></i><i style="background:#d55e00"></i><i style="background:#cc79a7"></i></div>
+            </article>
+            <article class="tip t5">
+              <strong>Uji dengan simulator</strong>
+              <p>Lihat sendiri hasilnya di Studio sebelum desain dipakai.</p>
+              <a class="tombol terang" href="studio.html">Coba di Studio</a>
+            </article>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+</body>
+</html>

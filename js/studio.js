@@ -1,18 +1,9 @@
-// ===== Warna =====
-// Matriks Machado dkk. (2009), keparahan penuh, untuk linear RGB
-const MAT = {
-  deuteranopia: [0.367322, 0.860646, -0.227968, 0.280085, 0.672501, 0.047413, -0.011820, 0.042940, 0.968881],
-  protanopia:   [0.152286, 1.052583, -0.204868, 0.114503, 0.786281, 0.099216, -0.003882, -0.048116, 1.051998],
-  tritanopia:   [1.255528, -0.076749, -0.178779, -0.078411, 0.930809, 0.147602, 0.004733, 0.691367, 0.303900],
-  akromatopsia: [0.2126, 0.7152, 0.0722, 0.2126, 0.7152, 0.0722, 0.2126, 0.7152, 0.0722],
-};
+import { TO_LINEAR as LIN } from './colorspace.js';
+import { simulateImageData as simulasi } from './simulate.js';
+import { correctImageData } from './correct.js';
+
 const MAKS_UKURAN = 10 * 1024 * 1024, MAKS_SISI = 1600, N = 400;
 const JENIS = ['image/png', 'image/jpeg', 'image/webp'];
-
-// Tabel konversi sRGB <-> linear, dihitung sekali supaya cepat
-const LIN = new Float32Array(256).map((_, i) => { const v = i / 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; });
-const ENC = new Uint8ClampedArray(4096).map((_, i) => { const v = i / 4095; return 255 * (v <= .0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - .055); });
-const enc = v => ENC[Math.round(Math.min(1, Math.max(0, v)) * 4095)];
 
 // RGB (data[o..o+2]) -> CIELAB, dan jarak warna ΔE76
 function lab(d, o) {
@@ -24,46 +15,13 @@ function lab(d, o) {
 const dE = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 const lum = (d, o) => .2126 * LIN[d[o]] + .7152 * LIN[d[o + 1]] + .0722 * LIN[d[o + 2]];
 
-// Simulasi: sev 0..1, matriks dicampur dengan identitas (pendekatan)
-function simulasi(src, tipe, sev) {
-  const m = MAT[tipe].map((v, i) => (i % 4 === 0 ? 1 - sev : 0) + v * sev);
-  const out = new ImageData(src.width, src.height), s = src.data, d = out.data;
-  for (let i = 0; i < s.length; i += 4) {
-    const r = LIN[s[i]], g = LIN[s[i + 1]], b = LIN[s[i + 2]];
-    for (let k = 0; k < 3; k++) d[i + k] = enc(m[k * 3] * r + m[k * 3 + 1] * g + m[k * 3 + 2] * b);
-    d[i + 3] = s[i + 3];
-  }
-  return out;
-}
-
-// ===== Tiga metode koreksi (pendekatan sederhana) =====
+// Nama dan penjelasan tiap metode (hitungannya ada di correct.js)
 const METODE = {
   daltonisasi: ['Daltonisasi', 'Warna yang hilang dipindahkan ke kanal yang masih terlihat, supaya perbedaannya muncul kembali.'],
-  geser: ['Geser hue', 'Rona warna diputar, sehingga pasangan yang menyatu terpisah oleh rona.'],
-  terang: ['Terang-gelap', 'Merah digelapkan, hijau diterangkan: kontras tertinggi, tampilan tetap natural.'],
+  hue: ['Geser hue', 'Rona warna diputar, sehingga pasangan yang menyatu terpisah oleh rona.'],
+  kontras: ['Terang-gelap', 'Merah digelapkan, hijau diterangkan: kontras tertinggi, tampilan tetap natural.'],
 };
-function koreksi(src, tipe, sev, metode) {
-  const out = new ImageData(src.width, src.height), s = src.data, d = out.data;
-  const sim = metode === 'daltonisasi' ? simulasi(src, tipe, sev).data : null;
-  const th = (tipe === 'tritanopia' ? -50 : 50) * Math.PI / 180 * sev, cs = Math.cos(th), sn = Math.sin(th), k = .45 * sev;
-  for (let i = 0; i < s.length; i += 4) {
-    const r = LIN[s[i]], g = LIN[s[i + 1]], b = LIN[s[i + 2]];
-    let R = r, G = g, B = b;
-    if (metode === 'daltonisasi') {            // Fidaner: pindahkan "error" ke kanal yang masih terlihat
-      const er = r - LIN[sim[i]], eg = g - LIN[sim[i + 1]], eb = b - LIN[sim[i + 2]];
-      if (tipe === 'tritanopia') { R += er + .7 * eb; G += eg + .7 * eb; } else { G += .7 * er + eg; B += .7 * er + eb; }
-    } else if (metode === 'geser') {           // putar warna di bidang YIQ, terang tetap
-      const Y = .299 * r + .587 * g + .114 * b, I = .596 * r - .274 * g - .322 * b, Q = .211 * r - .523 * g + .312 * b;
-      const I2 = I * cs - Q * sn, Q2 = I * sn + Q * cs;
-      R = Y + .956 * I2 + .621 * Q2; G = Y - .272 * I2 - .647 * Q2; B = Y - 1.106 * I2 + 1.703 * Q2;
-    } else {                                   // merah digelapkan, hijau diterangkan (tritanopia: biru vs kuning)
-      const f = Math.min(1.7, Math.max(.3, 1 + k * (tipe === 'tritanopia' ? b - (r + g) / 2 : g - r)));
-      R = r * f; G = g * f; B = b * f;
-    }
-    d[i] = enc(R); d[i + 1] = enc(G); d[i + 2] = enc(B); d[i + 3] = s[i + 3];
-  }
-  return out;
-}
+const koreksi = (src, tipe, sev, metode) => correctImageData(src, tipe, metode, sev);   // urutan argumen disesuaikan
 
 // ===== Penilaian: ΔE, kontras, ubah warna, lalu skor =====
 let sampel, labA, pasangan;
@@ -120,7 +78,7 @@ const namaWarna = (r, g, b) => {
   return NAMA[t][0];
 };
 
-let asli = null, kecil = null, dasar = null, kor = null, hasil = {}, awal = null, terbaik = 'terang';
+let asli = null, kecil = null, dasar = null, kor = null, hasil = {}, awal = null, terbaik = 'kontras';
 let tipe = 'deuteranopia', sev = 1, tampil = 'koreksi', titik = [];
 
 function potong(bitmap, w, h) {                // potong gambar mengisi kotak w x h
@@ -172,7 +130,7 @@ function render() {
 let menunggu = false;
 const gambarUlang = () => { if (menunggu || !asli) return; menunggu = true; requestAnimationFrame(() => { menunggu = false; render(); }); };
 
-function deskripsi() { return terbaik === 'terang' && tipe === 'tritanopia' ? 'Biru diterangkan, kuning digelapkan: kontras naik, tampilan tetap natural.' : METODE[terbaik][1]; }
+function deskripsi() { return terbaik === 'kontras' && tipe === 'tritanopia' ? 'Biru diterangkan, kuning digelapkan: kontras naik, tampilan tetap natural.' : METODE[terbaik][1]; }
 function isiHasil() {
   const maks = hasil[terbaik].skor || 1, ubahKata = hasil[terbaik].kon >= awal.kon ? 'naik' : 'turun';
   $('h-metode').textContent = METODE[terbaik][0]; $('h-desc').textContent = deskripsi();

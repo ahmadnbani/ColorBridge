@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tentang - ColorBridge</title>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/beranda.css"> <!-- dipakai ulang: navbar, tombol, latar -->
+  <link rel="stylesheet" href="css/tentang.css">
+  <link rel="stylesheet" href="css/animasi.css">
+  <script src="js/animasi.js"></script>
+  <script type="module" src="js/tentang.js"></script>
+</head>
+<body>
+<main class="awal tentang">
+  <header class="navbar">
+    <a class="brand" href="index.html"><span class="logo" role="img" aria-label="Logo ColorBridge"></span>ColorBridge</a>
+    <nav class="menu" aria-label="Menu utama"><a href="index.html">Beranda</a><a href="studio.html">Studio</a><a href="belajar.html">Belajar</a><a href="tentang.html" aria-current="page">Tentang</a></nav>
+  </header>
+
+  <div class="isi">
+    <div class="tab" role="tablist" aria-label="Bagian halaman Tentang">
+      <button role="tab" id="t-cerita" aria-controls="cerita">Cerita</button>
+      <button role="tab" id="t-metode" aria-controls="metode">Metode</button>
+      <button role="tab" id="t-pengujian" aria-controls="pengujian">Pengujian</button>
+      <button role="tab" id="t-batasan" aria-controls="batasan">Batasan</button>
+      <button role="tab" id="t-tim" aria-controls="tim">Tim</button>
+      <button role="tab" id="t-versi" aria-controls="versi">Versi</button>
+    </div>
+
+    <!-- 1. CERITA -->
+    <section class="panel cerita" id="cerita" role="tabpanel" aria-labelledby="t-cerita">
+      <div>
+        <h1>Kami membuat jembatan antara dua cara melihat.</h1>
+        <p class="sub">Tujuan kami dua arah: orang berpenglihatan normal bisa memahami cara penderita buta warna melihat, dan penderita terbantu membedakan warna lewat koreksi otomatis.</p>
+        <ol class="alur3">
+          <li><i>1</i><b>Masalah</b><span>Desain sering memakai merah dan hijau yang sulit dibedakan penderita buta warna.</span></li>
+          <li><i>2</i><b>Ide</b><span>Simulasikan sudut pandang penderita, lalu perbaiki warnanya secara otomatis.</span></li>
+          <li><i>3</i><b>Hasil</b><span>Aplikasi web yang berjalan di browser, tanpa mengirim gambar ke server.</span></li>
+        </ol>
+      </div>
+      <div>
+        <figure class="gambar"><img src="assets/peta.svg" alt="Ilustrasi ColorBridge"><figcaption>Satu gambar, dua cara</figcaption></figure>
+        <div class="kaca lampu-kartu">
+          <h3>Lampu status</h3>
+          <div class="banding">
+            <div><span>Penglihatan normal</span><p><i style="--w:#c62828">Gagal</i><i style="--w:#2e7d32">Berhasil</i></p></div>
+            <div><span>Deuteranopia</span><p><i style="--w:#817420">Gagal</i><i style="--w:#756b38">Berhasil</i></p></div>
+          </div>
+          <span>Bagi deuteranopia, dua lampu ini nyaris sama.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. METODE -->
+    <section class="panel" id="metode" role="tabpanel" aria-labelledby="t-metode">
+      <h1>Metode dan rujukan</h1>
+      <p class="sub">Setiap langkah punya sumber, dan ini untuk apa kami memakainya.</p>
+      <ol class="proses">
+        <li><b>Asli</b>gambar yang diunggah</li>
+        <li><b>Linear</b>kembali ke ruang cahaya</li>
+        <li><b>LMS</b>respons sel kerucut</li>
+        <li class="kunci"><b>Simulasi</b>sudut pandang penderita</li>
+        <li class="kunci"><b>Pilih</b>tiga koreksi dinilai</li>
+        <li><b>Hasil</b>gambar terkoreksi</li>
+      </ol>
+      <div class="kaca gulung">
+        <table>
+          <thead><tr><th>Langkah</th><th>Rujukan</th><th>Isinya</th><th>Dipakai untuk</th></tr></thead>
+          <tbody>
+            <tr><th rowspan="2">4 Simulasi</th><th>Machado dkk. (2009)</th><td>Matriks simulasi tiga tipe buta warna dengan tingkat keparahan.</td><td>Studio dan Belajar</td></tr>
+            <tr><th>Viénot dkk. (1999)</th><td>Model simulasi dikromasi sebagai pembanding hasil.</td><td>Membandingkan model</td></tr>
+          </tbody>
+          <tbody>
+            <tr><th rowspan="3">5 Pilih</th><th>Fidaner dkk. (2005)</th><td>Daltonisasi: memindahkan informasi warna yang hilang.</td><td>Metode daltonisasi</td></tr>
+            <tr><th>CIELAB dan ΔE</th><td>Mengukur perbedaan dua warna menurut persepsi mata.</td><td>Menilai koreksi</td></tr>
+            <tr><th>WCAG 2.x</th><td>Rumus rasio kontras antara teks dan latar.</td><td>Mengukur kontras</td></tr>
+          </tbody>
+          <tbody><tr><th>Antarmuka</th><th>Okabe dan Ito (2008)</th><td>Palet warna yang tetap bisa dibedakan penderita buta warna.</td><td>Seluruh antarmuka</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. PENGUJIAN -->
+    <section class="panel" id="pengujian" role="tabpanel" aria-labelledby="t-pengujian">
+      <h1>Hasil pengujian</h1>
+      <p class="sub">Perbandingan tiga metode koreksi pada lima jenis gambar. <mark>Data contoh. Diganti hasil eksperimen asli.</mark></p>
+      <div class="uji">
+        <div class="kaca gulung">
+          <h3>Skor tiap metode (skala 0 – 0,4)</h3>
+          <p class="legenda">○ Daltonisasi &nbsp; ■ Geser hue &nbsp; ◆ Terang-gelap</p>
+          <div id="grafik"></div> <!-- diisi oleh tentang.js -->
+        </div>
+        <aside>
+          <div class="gelap-kotak"><span>Metode terpilih terbanyak</span><strong>Terang-gelap</strong><span>di 3 dari 5 jenis gambar (contoh)</span></div>
+          <p>Waktu proses rata-rata<strong>— ms</strong>menunggu eksperimen</p>
+          <p><b>Cara membaca</b><br>Skor tertinggi berarti hasil koreksi paling seimbang antara keterbedaan warna, kontras, dan kealamian.</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 4. BATASAN -->
+    <section class="panel" id="batasan" role="tabpanel" aria-labelledby="t-batasan">
+      <h1>Batasan dan privasi</h1>
+      <p class="sub">Yang bisa, yang belum bisa, dan ke mana gambarmu pergi.</p>
+      <div class="dua-kolom">
+        <div><h2>Yang bisa</h2><ul class="cek"><li>Mensimulasikan empat tipe buta warna</li><li>Mengoreksi warna gambar secara otomatis</li><li>Menjelaskan metode yang dipilih</li><li>Bekerja di browser tanpa akun</li></ul></div>
+        <div><h2>Yang belum bisa</h2><ul class="cek silang"><li>Mendiagnosis buta warna</li><li>Mengembalikan penglihatan warna</li><li>Menjamin hasil sama persis dengan tiap penderita</li><li>Memproses video atau kamera langsung (menyusul)</li></ul></div>
+      </div>
+      <div class="gelap-kotak">
+        <h2>Ke mana gambarmu pergi?</h2>
+        <p class="rute"><span class="asal">Gambar di perangkatmu</span><i>→</i><span class="proses-di">Diproses di browser</span><i>- - ✕ - -</i><s>Server</s></p>
+        <p>Gambar tidak dikirim ke server. Tidak ada akun, dan tidak ada gambar yang disimpan di luar perangkatmu.</p>
+      </div>
+    </section>
+
+    <!-- 5. TIM -->
+    <section class="panel" id="tim" role="tabpanel" aria-labelledby="t-tim">
+      <h1>Tim</h1>
+      <p class="sub">Lima mahasiswa, satu Tugas Besar Sistem Multimedia.</p>
+      <ul class="kaca anggota">
+        <li><i>IJ</i><b>Ilham Alhadi Jatikumoro</b>Peran: (diisi)</li>
+        <li><i>AB</i><b>Ahmad Nur Bani</b>Peran: (diisi)</li>
+        <li><i>YA</i><b>Yemima Denta Arella</b>Peran: (diisi)</li>
+        <li><i>NN</i><b>Nizar Ahmad Nasir</b>Peran: (diisi)</li>
+        <li><i>NH</i><b>Ni Komang Yuni Handayani</b>Peran: (diisi)</li>
+      </ul>
+      <h2>Lima bagian kerja</h2>
+      <dl class="kerja">
+        <div><dt>Logika warna</dt><dd>Simulasi, penilaian, pemilihan metode</dd></div>
+        <div><dt>Pengujian</dt><dd>Data uji, eksperimen, dokumentasi</dd></div>
+        <div><dt>Antarmuka</dt><dd>Tampilan dan interaksi web</dd></div>
+        <div><dt>Laporan</dt><dd>Laporan dan presentasi</dd></div>
+        <div><dt>Koreksi</dt><dd>Tiga metode koreksi warna</dd></div>
+      </dl>
+      <dl class="info">
+        <div><dt>Mata kuliah</dt><dd>Sistem Multimedia (CBK2CAB3)</dd></div>
+        <div><dt>Kelompok</dt><dd>Duhlupanamanya</dd></div>
+        <div><dt>Proposal</dt><dd>7 Oktober 2026</dd></div>
+        <div><dt>Dosen pengampu</dt><dd>Andi Shafiradyah Kurniasari</dd></div>
+      </dl>
+    </section>
+
+    <!-- 6. VERSI -->
+    <section class="panel" id="versi" role="tabpanel" aria-labelledby="t-versi">
+      <h1>Versi dan kutip</h1>
+      <p class="sub">Riwayat singkat, cara mengutip, dan cara menghubungi kami.</p>
+      <h2>Riwayat versi</h2>
+      <ol class="riwayat">
+        <li class="selesai"><b>v0.1</b> Selesai<strong>Proposal tugas besar</strong>7 Oktober 2026</li>
+        <li class="selesai"><b>v0.2</b> Selesai<strong>Rancangan Beranda, Studio, Belajar, dan Tentang</strong>18 Desember 2026</li>
+        <li class="selesai"><b>v0.3</b> Selesai<strong>Logika simulasi, koreksi, dan penilaian</strong>26 Desember 2026</li>
+        <li class="rencana"><b>v1.0</b> Rencana<strong>Rilis dan dokumentasi</strong>27 Desember 2026</li>
+      </ol>
+      <div class="kutip">
+        <!-- Kolom kiri: kotak sitasi -->
+        <div class="gelap-kotak">
+          <h2>Kutip ColorBridge</h2>
+          <div class="format">
+            <button data-format="apa" aria-pressed="true">APA</button>
+            <button data-format="ieee" aria-pressed="false">IEEE</button>
+            <button data-format="bibtex" aria-pressed="false">BibTeX</button>
+          </div>
+          <p id="sitasi">Duhlupanamanya. (2026). ColorBridge: Menjembatani penglihatan warna normal dan buta warna melalui simulasi dan koreksi otomatis [Aplikasi web]. Tugas Besar Sistem Multimedia.</p>
+          <button class="tombol terang" id="salin">Salin sitasi</button>
+          <dl class="meta">
+            <div><dt>Tahun</dt><dd>2026</dd></div>
+            <div><dt>Jenis</dt><dd>Aplikasi web</dd></div>
+            <div><dt>Mata kuliah</dt><dd>Sistem Multimedia</dd></div>
+          </dl>
+        </div>
+
+        <!-- Kolom kanan: umpan balik dan hak cipta -->
+        <div>
+          <h3>Umpan balik</h3>
+          <p>Ada saran atau temuan error? Kirim ke ahmadnbani202@gmail.com.</p>
+          <button class="tombol garis" id="masukan">Beri masukan</button>
+          <h3>Hak cipta</h3>
+          <p>© 2026 Tim Duhlupanamanya. Seluruh hak dilindungi. Status pendaftaran HKI: progress.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+</body>
+</html>

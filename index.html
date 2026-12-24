@@ -8,6 +8,8 @@
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/beranda.css">
+  <link rel="stylesheet" href="css/animasi.css">
+  <script src="js/animasi.js"></script>
   <script type="module" src="js/main.js"></script>
 </head>
 <body>
@@ -15,14 +17,14 @@
   <div class="awal">
     <header class="navbar">
       <a class="brand" href="index.html"><span class="logo" role="img" aria-label="Logo ColorBridge"></span>ColorBridge</a>
-      <nav class="menu" aria-label="Menu utama"><a href="index.html" aria-current="page">Beranda</a><a href="studio.html">Studio</a><a href="#">Belajar</a><a href="#">Tentang</a></nav>
+      <nav class="menu" aria-label="Menu utama"><a href="index.html" aria-current="page">Beranda</a><a href="studio.html">Studio</a><a href="belajar.html">Belajar</a><a href="tentang.html">Tentang</a></nav>
     </header>
 
     <div class="hero">
       <div>
         <h1>Gambar yang sama, dua cara melihatnya.</h1>
         <p>ColorBridge mensimulasikan bagaimana penderita buta warna melihat sebuah gambar, lalu memperbaikinya secara otomatis supaya warna yang menyatu bisa dibedakan lagi. Geser lensa di peta untuk mencoba.</p>
-        <div class="aksi"><a class="tombol biru" href="studio.html">Coba di Studio</a><a class="tombol garis" href="#">Pelajari dulu</a></div>
+        <div class="aksi"><a class="tombol biru" href="studio.html">Coba di Studio</a><a class="tombol garis" href="belajar.html">Pelajari dulu</a></div>
         <ul class="ciri"><li>4 tipe buta warna</li><li>Koreksi otomatis</li><li>Diproses di browser</li></ul>
       </div>
       <div>
@@ -31,8 +33,8 @@
             <filter id="sim" x="0" y="0" width="600" height="450" filterUnits="userSpaceOnUse" color-interpolation-filters="linearRGB"><feColorMatrix id="matriks" type="matrix"/></filter>
             <clipPath id="klip"><circle id="klip-lensa" cx="330" cy="230" r="100"/></clipPath>
           </defs>
-          <image href="assets/peta.svg" width="600" height="450"/>
-          <g clip-path="url(#klip)"><image href="assets/peta.svg" width="600" height="450" filter="url(#sim)"/></g>
+          <image href="assets/peta.svg" width="600" height="450" preserveAspectRatio="xMidYMid slice"/>
+          <g clip-path="url(#klip)"><image href="assets/peta.svg" width="600" height="450" preserveAspectRatio="xMidYMid slice" filter="url(#sim)"/></g>
           <circle id="bingkai" cx="330" cy="230" r="100" fill="none" stroke="#fff" stroke-width="5"/>
           <g id="label-lensa" transform="translate(330 230)">
             <rect x="-73" y="112" width="146" height="36" rx="18" fill="#10243a"/>
@@ -58,7 +60,7 @@
         <h3>Saya ingin tahu bagaimana mereka melihat</h3>
         <p>Lihat dunia lewat mata penderita protanopia, deuteranopia, tritanopia, dan akromatopsia, lalu pelajari kenapa warna bisa berubah sebanyak itu. Cocok untuk siapa pun yang ingin berempati, mengajar, atau mendesain dengan lebih peka.</p>
         <ul class="ciri"><li>Lensa interaktif</li><li>Empat tipe</li><li>Intip proses</li></ul>
-        <a class="tombol garis" href="#">Buka Belajar</a>
+        <a class="tombol garis" href="belajar.html">Buka Belajar</a>
       </article>
       <article class="kartu oranye">
         <h3>Saya butuh gambar yang bisa dibaca</h3>

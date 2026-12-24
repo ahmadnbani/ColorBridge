@@ -1,0 +1,110 @@
+// ===== TAB =====
+const tombolTab = [...document.querySelectorAll('[role="tab"]')];
+
+// Tampilkan satu bagian, sembunyikan yang lain
+function buka(id) {
+  tombolTab.forEach(t => {
+    const aktif = t.getAttribute('aria-controls') === id;
+    t.setAttribute('aria-selected', aktif);
+    t.tabIndex = aktif ? 0 : -1;   // tombol Tab keyboard hanya berhenti di tab aktif
+    document.getElementById(t.getAttribute('aria-controls')).hidden = !aktif;
+  });
+}
+
+tombolTab.forEach((t, i) => {
+  t.addEventListener('click', () => {
+    const id = t.getAttribute('aria-controls');
+    buka(id);
+    history.replaceState(null, '', `#${id}`);   // supaya refresh tetap di tab yang sama
+  });
+  // Panah kiri/kanan untuk pindah tab
+  t.addEventListener('keydown', e => {
+    const arah = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (!arah) return;
+    const tujuan = tombolTab[(i + arah + tombolTab.length) % tombolTab.length];
+    tujuan.focus();
+    tujuan.click();
+  });
+});
+
+const awal = location.hash.slice(1);
+buka(tombolTab.some(t => t.getAttribute('aria-controls') === awal) ? awal : 'cerita');
+
+// ===== GRAFIK PENGUJIAN =====
+// Data contoh: [jenis gambar, daltonisasi, geser hue, terang-gelap]. Ganti dengan hasil asli.
+const data = [
+  ['Dashboard UI', .10, .27, .33],
+  ['Poster', .22, .31, .28],
+  ['Grafik merah-hijau', .12, .35, .30],
+  ['Peta rute', .18, .29, .34],
+  ['Foto', .25, .20, .27],
+];
+const SKALA = .4;   // nilai paling kanan pada grafik
+const simbol = ['○', '■', '◆'];
+
+document.getElementById('grafik').innerHTML = data.map(([nama, ...skor]) => {
+  const titik = skor.map((s, i) => `<i style="--x:${s / SKALA}">${simbol[i]}</i>`).join('');
+  const angka = skor.map(s => {
+    const teks = s.toFixed(2).replace('.', ',');            // format Indonesia: 0,33
+    return s === Math.max(...skor) ? `<b>${teks}</b>` : `<span>${teks}</span>`;  // tebalkan yang tertinggi
+  }).join('');
+  return `<div class="baris-uji"><b>${nama}</b>
+    <div class="jalur-titik" style="--min:${Math.min(...skor) / SKALA};--max:${Math.max(...skor) / SKALA}">${titik}</div>${angka}</div>`;
+}).join('');
+
+// ===== SALIN SITASI =====
+const salin = document.getElementById('salin');
+salin.addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(document.getElementById('sitasi').textContent);
+    salin.textContent = 'Tersalin ✓';
+  } catch {
+    salin.textContent = 'Gagal, salin manual';
+  }
+  setTimeout(() => salin.textContent = 'Salin sitasi', 2000);
+});
+
+// ===== PAS SATU LAYAR =====
+// Kalau isi tab lebih tinggi dari sisa layar, seluruh isinya diperkecil sedikit
+const isi = document.querySelector('.isi');
+
+function pas() {
+  isi.style.zoom = 1;                                        // kembali ke ukuran asli dulu
+  isi.style.width = '';
+  if (window.innerWidth <= 860) return;                      // HP: biarkan scroll
+
+  const tersedia = window.innerHeight - isi.getBoundingClientRect().top;   // sisa tinggi di bawah navbar
+  const skala = Math.min(1, tersedia / isi.offsetHeight);    // 1 = sudah muat
+  if (skala === 1) return;
+
+  isi.style.zoom = skala;
+  // lebarkan sebelum diperkecil, supaya tetap sejajar dengan navbar
+  isi.style.width = `${Math.min(1200, window.innerWidth - 32) / skala}px`;
+}
+
+tombolTab.forEach(t => t.addEventListener('click', pas));    // tiap ganti tab
+window.addEventListener('resize', pas);                      // ukuran jendela atau zoom berubah
+document.fonts.ready.then(pas);                              // setelah font selesai dimuat
+pas();
+
+// ===== UMPAN BALIK =====
+const EMAIL = 'ahmadnbani202@gmail.com';                     // email tujuan masukan
+document.getElementById('masukan').addEventListener('click', () => {
+  const judul = encodeURIComponent('Masukan untuk ColorBridge');
+  const isiPesan = encodeURIComponent('Halo tim ColorBridge,\n\nSaran atau error yang saya temukan:\n');
+  // buka halaman tulis email Gmail di tab baru, tujuan dan judul sudah terisi
+  window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${EMAIL}&su=${judul}&body=${isiPesan}`, '_blank', 'noopener');
+});
+
+// ===== FORMAT SITASI =====
+const NAMA_KARYA = 'ColorBridge: Menjembatani penglihatan warna normal dan buta warna melalui simulasi dan koreksi otomatis';
+const FORMAT = {
+  apa: `Duhlupanamanya. (2026). ${NAMA_KARYA} [Aplikasi web]. Tugas Besar Sistem Multimedia.`,
+  ieee: `Duhlupanamanya, "${NAMA_KARYA}," Aplikasi web, Tugas Besar Sistem Multimedia, 2026.`,
+  bibtex: `@misc{colorbridge2026, author = {{Duhlupanamanya}}, title = {${NAMA_KARYA}}, year = {2026}, note = {Aplikasi web}}`,
+};
+const tombolFormat = document.querySelectorAll('[data-format]');
+tombolFormat.forEach(b => b.addEventListener('click', () => {
+  tombolFormat.forEach(t => t.setAttribute('aria-pressed', t === b));
+  document.getElementById('sitasi').textContent = FORMAT[b.dataset.format];   // tombol Salin ikut menyalin yang ini
+}));

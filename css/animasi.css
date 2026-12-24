@@ -1,0 +1,142 @@
+/* ===== 1. PINDAH HALAMAN (Chrome/Edge terbaru) ===== */
+@view-transition { navigation: auto; }
+.navbar { view-transition-name: navbar; }               /* navbar tetap diam */
+.menu a[aria-current] { view-transition-name: pil; }    /* sorotan meluncur ke menu tujuan */
+::view-transition-group(pil) { animation-duration: .6s; animation-timing-function: cubic-bezier(.7, 0, .2, 1); }
+::view-transition-old(root) { animation: pudar .8s ease both; mix-blend-mode: normal; }
+::view-transition-new(root) { animation: lensa-halaman .9s cubic-bezier(.7, 0, .2, 1) both; mix-blend-mode: normal; }
+@keyframes pudar { to { filter: grayscale(1) brightness(.8); scale: .96; } }
+@keyframes lensa-halaman {                              /* lingkaran membesar dari titik klik */
+  from { clip-path: circle(0 at var(--vx, 50%) var(--vy, 50%)); }
+  to   { clip-path: circle(160vmax at var(--vx, 50%) var(--vy, 50%)); }
+}
+
+/* ===== 2. MASUK BERANDA ===== */
+.anim { --halus: cubic-bezier(.16, 1, .3, 1); }         /* cepat di awal, mendarat lembut */
+.anim .kata { display: inline-block; animation: menyatu 1.1s var(--halus) backwards; animation-delay: calc(var(--tunda) + var(--d) * 80ms); }
+@keyframes menyatu {                                    /* dua bayangan warna menjadi satu */
+  from { opacity: 0; translate: 0 .5em; filter: blur(8px); text-shadow: -18px 0 #e69f00, 18px 0 #0072b2; }
+  to   { text-shadow: 0 0 transparent, 0 0 transparent; }
+}
+.anim .hero p, .anim .aksi > a, .anim .hero .ciri li, .anim .pilihan label {
+  animation: naik .9s var(--halus) backwards; animation-delay: calc(var(--tunda) + .4s + var(--d, 0) * 70ms);
+}
+@keyframes naik { from { opacity: 0; translate: 0 24px; } }
+.anim .peta { animation: tirai 1.2s var(--halus) backwards; animation-delay: calc(var(--tunda) + .15s); }
+@keyframes tirai { from { clip-path: inset(50% 8% round 24px); scale: 1.08; } to { clip-path: inset(0 round 24px); } }
+.anim #klip-lensa, .anim #bingkai { animation: buka-lensa 1s cubic-bezier(.34, 1.56, .64, 1) backwards; animation-delay: calc(var(--tunda) + .9s); }
+@keyframes buka-lensa { from { r: 0px; } }
+.anim #label-lensa { animation: muncul-saja .5s backwards; animation-delay: calc(var(--tunda) + 1.5s); }
+@keyframes muncul-saja { from { opacity: 0; } }
+
+/* ===== 3. SAAT DI-SCROLL ===== */
+/* sebelum terlihat: disembunyikan */
+.anim .bagian:not(.tampil) :is(h2, .pengantar, .kartu, .contoh > div > p, .papan, .alasan, .atas p, .fakta h3, .empat li, .ajakan > p, .langkah li, .tombol.terang) { opacity: 0; }
+.anim .tampil :is(h2, .pengantar, .contoh > div > p, .papan, .alasan, .atas p, .fakta h3, .empat li, .ajakan > p, .langkah li, .tombol.terang) {
+  animation: naik 1s var(--halus) backwards; animation-delay: calc(var(--d, 0) * 90ms);
+}
+/* dua kartu bertemu di tengah, seperti jembatan */
+.anim .tampil .gelap { animation: dari-kiri 1.2s var(--halus) .15s backwards; }
+.anim .tampil .oranye { animation: dari-kanan 1.2s var(--halus) .15s backwards; }
+@keyframes dari-kiri { from { opacity: 0; translate: -120px 0; rotate: -3deg; } }
+@keyframes dari-kanan { from { opacity: 0; translate: 120px 0; rotate: 3deg; } }
+
+/* lampu "Sesudah": mulai dari warna lama lalu berubah jadi warna koreksi */
+.papan > div:last-child .deret:nth-of-type(1) .lampu:nth-child(1) { --asal: #c62828; }
+.papan > div:last-child .deret:nth-of-type(1) .lampu:nth-child(2) { --asal: #2e7d32; }
+.papan > div:last-child .deret:nth-of-type(2) .lampu:nth-child(1) { --asal: #817420; }
+.papan > div:last-child .deret:nth-of-type(2) .lampu:nth-child(2) { --asal: #756b38; }
+.anim .tampil .papan > div:last-child .lampu::before { animation: koreksi 1s ease 1.1s backwards; }
+@keyframes koreksi { from { background: var(--asal); color: transparent; } }
+.anim .tampil .baris s { animation: isi-batang 1.2s var(--halus) .8s backwards; }
+@keyframes isi-batang { from { background-size: 0% 100%; } }
+
+/* ===== 4. SENTUHAN KECIL ===== */
+.tombol { transition: translate .3s, box-shadow .3s; }
+.tombol:hover { translate: 0 -3px; box-shadow: 0 12px 24px rgb(16 36 58 / .22); }
+
+/* pengguna yang mematikan animasi di perangkatnya */
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+  .tombol { transition: none; }
+}
+
+/* ===== 5. BELAJAR: tiap kali bab dibuka, animasinya main lagi ===== */
+
+/* Semua bab: judul "menyatu" dari dua warna, nomor bab di samping ikut membal */
+.anim .belajar .kepala h1 { animation: menyatu .9s var(--halus) backwards; }
+.anim .belajar .kepala p { animation: naik .8s var(--halus) .12s backwards; }
+.anim .bab[aria-current] i { animation: membal .6s cubic-bezier(.34, 1.8, .64, 1); }
+@keyframes membal { from { scale: .3; rotate: -90deg; } }
+
+/* Bab 1: kurva tergambar dari kiri ke kanan, mengikuti urutan warna */
+.anim .kurva svg { animation: sapu 1.6s cubic-bezier(.65, 0, .35, 1) .3s backwards; }
+.anim .penanda { animation: membal .6s cubic-bezier(.34, 1.8, .64, 1) 1.5s backwards; }
+.anim .spektrum { animation: sapu 1.1s var(--halus) .7s backwards; }
+.anim .chip { animation: naik .7s var(--halus) .25s backwards; }
+@keyframes sapu { from { clip-path: inset(-20px 100% -20px 0); } to { clip-path: inset(-20px 0 -20px 0); } }
+
+/* Bab 2: kartu tipe berbaris masuk, peta terbuka seperti lensa */
+.anim .kartu-tipe { animation: dari-samping .8s var(--halus) backwards; }
+.anim .anomali, .anim .penjelasan { animation: naik .9s var(--halus) .45s backwards; }
+.anim .peta-bingkai { animation: lensa-buka 1.2s cubic-bezier(.7, 0, .2, 1) .15s backwards; }
+@keyframes dari-samping { from { opacity: 0; translate: -40px 0; } }
+@keyframes lensa-buka { from { clip-path: circle(0 at 50% 50%); scale: 1.06; } to { clip-path: circle(75% at 50% 50%); } }
+
+/* Bab 3: berjalan lagi setiap ganti tahap */
+.anim .satu, .anim .tiga figure, .anim .banding-metode > * { animation: lensa-buka .9s cubic-bezier(.7, 0, .2, 1) backwards; }
+.anim .penjelasan-tahap > * { animation: naik .7s var(--halus) backwards; }
+.anim .batang s { animation: isi-batang 1s var(--halus) .35s backwards; }
+.anim .pasangan figure:last-child i { animation: ganti-warna 1.1s ease .5s backwards; }
+@keyframes ganti-warna { from { opacity: 0; scale: .6; filter: hue-rotate(90deg); } }
+.anim .tahap { animation: naik .8s var(--halus) backwards; }
+
+/* Bab 4: kartu dibagikan satu per satu seperti kartu di meja */
+.anim .tip { animation: bagikan .9s var(--halus) backwards; }
+@keyframes bagikan { from { opacity: 0; translate: 0 60px; rotate: -5deg; scale: .92; } }
+
+/* Bab 5: catatan dari kiri, pertanyaan turun berurutan */
+.anim .kolom-kiri > * { animation: dari-samping .9s var(--halus) backwards; }
+.anim .tanya { animation: turun .7s var(--halus) backwards; }
+.anim .tanya.buka p { animation: naik .5s var(--halus); }
+@keyframes turun { from { opacity: 0; translate: 0 -18px; } }
+
+/* Urutan muncul: makin ke bawah makin belakangan */
+.anim :is(.kartu-tipe, .tahap, .tip, .tanya, .penjelasan-tahap > *, .tiga figure, .banding-metode > *):nth-child(2) { animation-delay: .09s; }
+.anim :is(.kartu-tipe, .tahap, .tip, .tanya, .penjelasan-tahap > *, .tiga figure, .banding-metode > *):nth-child(3) { animation-delay: .18s; }
+.anim :is(.kartu-tipe, .tahap, .tip, .tanya, .penjelasan-tahap > *):nth-child(4) { animation-delay: .27s; }
+.anim :is(.kartu-tipe, .tahap, .tip, .tanya, .penjelasan-tahap > *):nth-child(5) { animation-delay: .36s; }
+.anim :is(.tahap, .tanya):nth-child(6) { animation-delay: .45s; }
+.anim .b2 .tip:nth-child(1) { animation-delay: .2s; }      /* baris kedua Bab 4 menyusul baris pertama */
+.anim .b2 .tip:nth-child(2) { animation-delay: .29s; }
+.anim .b2 .tip:nth-child(3) { animation-delay: .38s; }
+
+/* ===== 6. STUDIO ===== */
+/* Saat halaman dibuka: judul menyatu, panel turun berurutan */
+.anim body:has(#bingkai) h1 { animation: menyatu 1s var(--halus) var(--tunda) backwards; }
+.anim #kotak { animation: turun .9s var(--halus) calc(var(--tunda) + .15s) backwards; }
+.anim #pengaturan { animation: turun .9s var(--halus) calc(var(--tunda) + .3s) backwards; }
+.anim #kanvas-besar { animation: lensa-studio 1.2s cubic-bezier(.7, 0, .2, 1) calc(var(--tunda) + .1s) backwards; }
+@keyframes lensa-studio { from { clip-path: circle(0 at 50% 50%); } to { clip-path: circle(100% at 50% 50%); } }
+
+/* Empat gambar kecil muncul bergantian */
+.anim .mini { animation: turun .8s var(--halus) backwards; animation-delay: calc(var(--tunda) + .4s); }
+.anim .mini[data-tipe="protanopia"] { animation-delay: calc(var(--tunda) + .5s); }
+.anim .mini[data-tipe="tritanopia"] { animation-delay: calc(var(--tunda) + .6s); }
+.anim .mini[data-tipe="akromatopsia"] { animation-delay: calc(var(--tunda) + .7s); }
+
+/* Setelah gambar diunggah: jalan sekali begitu #bingkai tidak tersembunyi lagi */
+.anim #bingkai:not([hidden]) { animation: cuci 1.4s cubic-bezier(.7, 0, .2, 1) backwards; }
+@keyframes cuci {
+  from { clip-path: circle(0 at 50% 50%); filter: grayscale(1) brightness(1.3); }
+  60%  { filter: grayscale(1); }
+  to   { clip-path: circle(100% at 50% 50%); filter: none; }
+}
+.anim .mini:not(:disabled) canvas { animation: cuci 1s var(--halus) .3s backwards; }
+
+/* Skor hasil terisi dari kiri */
+.anim body:has(#bingkai:not([hidden])) #baris-skor { animation: sapu 1.2s var(--halus) .5s backwards; }
+.anim body:has(#bingkai:not([hidden])) #h-metode { animation: menyatu 1s var(--halus) .4s backwards; }
+
+/* Jendela "Lihat detail" */
+.anim #detail:not([hidden]) { animation: turun .5s var(--halus); }
