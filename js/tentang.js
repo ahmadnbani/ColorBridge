@@ -31,25 +31,26 @@ const awal = location.hash.slice(1);
 buka(tombolTab.some(t => t.getAttribute('aria-controls') === awal) ? awal : 'cerita');
 
 // ===== GRAFIK PENGUJIAN =====
-// Data contoh: [jenis gambar, daltonisasi, geser hue, terang-gelap]. Ganti dengan hasil asli.
+// Rata-rata 4 tipe buta warna: [jenis gambar, daltonisasi, geser hue, terang-gelap]
 const data = [
-  ['Dashboard UI', .10, .27, .33],
-  ['Poster', .22, .31, .28],
-  ['Grafik merah-hijau', .12, .35, .30],
-  ['Peta rute', .18, .29, .34],
-  ['Foto', .25, .20, .27],
+  ['Dashboard UI', .86, .74, .92],
+  ['Poster', .77, .58, .89],
+  ['Grafik merah-hijau', .86, .81, .87],
+  ['Peta rute', .81, .78, .91],
+  ['Foto', .90, .80, .96],
 ];
-const SKALA = .4;   // nilai paling kanan pada grafik
+const MIN = .5, MAKS = 1;                                  // ujung kiri dan kanan grafik
+const posisi = s => (s - MIN) / (MAKS - MIN);              // skor -> posisi 0..1
 const simbol = ['○', '■', '◆'];
 
 document.getElementById('grafik').innerHTML = data.map(([nama, ...skor]) => {
-  const titik = skor.map((s, i) => `<i style="--x:${s / SKALA}">${simbol[i]}</i>`).join('');
+  const titik = skor.map((s, i) => `<i style="--x:${posisi(s)}">${simbol[i]}</i>`).join('');
   const angka = skor.map(s => {
-    const teks = s.toFixed(2).replace('.', ',');            // format Indonesia: 0,33
-    return s === Math.max(...skor) ? `<b>${teks}</b>` : `<span>${teks}</span>`;  // tebalkan yang tertinggi
+    const teks = s.toFixed(2).replace('.', ',');           // format Indonesia: 0,92
+    return s === Math.max(...skor) ? `<b>${teks}</b>` : `<span>${teks}</span>`;   // tebalkan yang tertinggi
   }).join('');
   return `<div class="baris-uji"><b>${nama}</b>
-    <div class="jalur-titik" style="--min:${Math.min(...skor) / SKALA};--max:${Math.max(...skor) / SKALA}">${titik}</div>${angka}</div>`;
+    <div class="jalur-titik" style="--min:${posisi(Math.min(...skor))};--max:${posisi(Math.max(...skor))}">${titik}</div>${angka}</div>`;
 }).join('');
 
 // ===== SALIN SITASI =====

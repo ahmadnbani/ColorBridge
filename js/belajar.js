@@ -1,3 +1,4 @@
+import { correctImageData } from './correct.js';
 const $ = id => document.getElementById(id);
 
 // ===== Kerangka: pindah bab =====
@@ -57,8 +58,8 @@ gambar1();
 
 // ===== Filter SVG: mengubah warna peta langsung di browser =====
 const TIPE = {
-  protanopia:   { nama: 'Protanopia', mati: 'L', m: MAT.L, alami: 'Merah tampak gelap', teks: 'Sel L (peka merah) tidak berfungsi. Merah tampak gelap dan mudah tertukar dengan hijau; biru dan kuning umumnya tetap jelas.' },
   deuteranopia: { nama: 'Deuteranopia', mati: 'M', m: MAT.M, alami: 'Merah dan hijau sulit dibedakan', teks: 'Sel M (peka hijau) tidak berfungsi. Merah, hijau, dan cokelat sulit dibedakan; biru dan kuning umumnya tetap jelas.' },
+  protanopia:   { nama: 'Protanopia', mati: 'L', m: MAT.L, alami: 'Merah tampak gelap', teks: 'Sel L (peka merah) tidak berfungsi. Merah tampak gelap dan mudah tertukar dengan hijau; biru dan kuning umumnya tetap jelas.' },
   tritanopia:   { nama: 'Tritanopia', mati: 'S', m: MAT.S, alami: 'Biru dan kuning sulit dibedakan', teks: 'Sel S (peka biru) tidak berfungsi. Biru dan kuning sulit dibedakan; merah dan hijau umumnya tetap jelas.' },
   akromatopsia: { nama: 'Akromatopsia', mati: 'LMS', m: GRIS, alami: 'Dunia tampak abu-abu', teks: 'Ketiga sel kerucut hampir tidak berfungsi. Dunia tampak abu-abu dan hanya terang-gelapnya yang terbaca. Kondisi ini jauh lebih jarang.' },
 };
@@ -101,7 +102,7 @@ function bab2() {
 }
 
 // ===== Bab 3: intip proses =====
-const MERAH = '#e95345';                                   // warna bunga merah yang ditelusuri
+const MERAH = '#ed594d';                                   // warna bunga merah, diambil dari peta.svg
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);   // "#rrggbb" -> [r, g, b] 0..1
 const KOREKSI = [0.72, 0, 0, 0, 1.25, 0, 0, 0, 1];         // sama dengan filter f-hasil (tiruan)
 
@@ -132,10 +133,10 @@ const TAHAP = [
     isi: () => pasangan(MERAH, 'Aslinya', simulasi(MERAH, MAT.M), 'Yang terlihat') },
   { n: 'Pilih terbaik', j: 'Pilih terbaik', skor: 1,
     t: 'Tiga cara koreksi dicoba dan dinilai. Skor tertinggi yang dipakai.',
-    isi: () => batang([['Daltonisasi', 30, '#a9c4da', '0,10'], ['Geser hue', 82, '#7fa6c4', '0,27'], ['Terang-gelap', 100, '#fff', '0,33', true]]) + '<small>Angka contoh</small>' },
+    isi: () => batang([['Daltonisasi', 87, '#a9c4da', '0,62'], ['Geser hue', 47, '#7fa6c4', '0,34'], ['Terang-gelap', 100, '#fff', '0,71', true]]) },
   { n: 'Hasil', j: 'Hasil', f: 'url(#f-hasil)',
     t: 'Merahnya digelapkan, jadi lebih mudah dibedakan dari hijau.',
-    isi: () => pasangan(simulasi(MERAH, MAT.M), 'Sebelum koreksi', simulasi(simulasi(MERAH, KOREKSI), MAT.M), 'Sesudah koreksi') },
+    isi: () => pasangan(simulasi(MERAH, MAT.M), 'Sebelum koreksi', simulasi('#c6493f', MAT.M), 'Sesudah koreksi') },   // #c6493f = MERAH setelah terang-gelap
 ];
 
 // Isi kartu kiri, beda-beda tergantung tahap
@@ -211,3 +212,29 @@ for (const [n, f] of Object.entries({ 2: bab2, 3: bab3, 5: bab5 })) {
   s.querySelector('.catatan-belum').replaceWith(f());
 }
 buka(+(location.hash.match(/bab-(\d)/) || [0, 1])[1] || 1);
+
+// ===== Bab 3 tahap 5 & 6: gambar dari correct.js (sama dengan Studio) =====
+(async () => {
+  const img = new Image();
+  img.src = GAMBAR;
+  await img.decode();                                        // tunggu gambar siap
+
+  const c = document.createElement('canvas');
+  c.width = 960;
+  c.height = Math.round(960 * img.naturalHeight / img.naturalWidth) || 720;
+  const x = c.getContext('2d', { willReadFrequently: true });
+  x.drawImage(img, 0, 0, c.width, c.height);
+  const asli = x.getImageData(0, 0, c.width, c.height);
+
+  // jalankan correct.js sekali untuk tiap metode
+  const buat = metode => { x.putImageData(correctImageData(asli, 'deuteranopia', metode, 1), 0, 0); return c.toDataURL(); };
+  const hasil = { 'f-hasil': buat('kontras'), 'f-dalton': buat('daltonisasi'), 'f-hue': buat('hue') };
+
+  // hanya gambar yang pakai filter tiruan yang diganti, gambar tahap 1-4 tidak disentuh
+  const tukar = () => document.querySelectorAll('.proses img').forEach(el => {
+    const cocok = (el.getAttribute('style') || '').match(/#(f-hasil|f-dalton|f-hue)/);
+    if (cocok) { el.src = hasil[cocok[1]]; el.removeAttribute('style'); }
+  });
+  tukar();
+  new MutationObserver(tukar).observe(document.querySelector('.proses'), { childList: true, subtree: true });
+})();

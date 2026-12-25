@@ -175,3 +175,6 @@ mark { margin-left: 8px; padding: 3px 12px; border-radius: 999px; background: #e
 /* ... kecuali baris terakhir: info di kiri, tombol di kanan */
 .kutip .meta { grid-column: 1; grid-row: 4; margin: 0; padding: 0; border: 0; }
 .kutip #salin { grid-column: 2; grid-row: 4; align-self: end; margin: 0; padding: 10px 24px; }
+
+/* Tim: ruang nama dikunci pas 2 baris, jadi semua "Peran" sejajar */
+.anggota b { line-height: 1.5; min-height: 3em; }

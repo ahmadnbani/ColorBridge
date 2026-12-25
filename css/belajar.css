@@ -21,7 +21,6 @@
 .isi { min-height: 0; display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: calc(var(--s) * 16); }
 .kepala h1 { font-size: max(32px, calc(var(--s) * 50)); line-height: 1.12; }
 .kepala p { margin-top: 6px; font-size: max(17px, calc(var(--s) * 27)); line-height: 1.35; }
-[data-bab="1"] .kepala p { font-size: max(15px, calc(var(--s) * 21)); }   /* kalimat "Di retina..." dikecilkan */
 .belum { grid-template-rows: auto auto; align-content: start; }
 .catatan-belum { padding: 28px; border-radius: 28px; background: rgb(255 255 255 / .6); font-size: 20px; }
 
