@@ -1,0 +1,88 @@
+/* mobile-studio.css - Studio versi HP (<= 720px). Header dan menu bawah ikut mobile.css */
+@media (max-width: 720px) {
+  .navbar { position: relative; z-index: 20; } /* menu bawah selalu di atas isi halaman */
+
+  /* ---------- Susunan: panel kiri dan kanan "dilebur" jadi satu kolom ---------- */
+  .studio { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-content: start; gap: 10px;
+    width: calc(100% - 32px); margin: 16px auto 0; padding-bottom: 80px; }
+  .kiri, .kolom, .kanvas, #pengaturan, .bilah { display: contents; }
+  .studio :is(.kiri, .kolom, .kanvas, #pengaturan, .bilah) > * { grid-column: 1 / -1; min-width: 0; }
+  .kiri h1 { font-size: 2rem; }
+  .kiri p, .nomor, .tipe b, .dipakai div { font-size: 1rem; }
+  .nomor { margin-top: 6px; }
+  .nomor i { width: 26px; height: 26px; font-size: .875rem; }
+
+  /* ---------- Urutan dari atas ke bawah ---------- */
+  .kiri > div:first-child { order: 1; }
+  .kiri > .nomor, .kotak, .dipakai { order: 2; }
+  .bilah > .grup:first-of-type { order: 3; }
+  .panggung { order: 4; }
+  #g-mode { order: 5; }
+  .titik-warna { order: 6; }
+  #pengaturan > .nomor:not(.parah), .tipe, .strip { order: 7; }
+  .nomor.parah, #parah, .ujung { order: 8; }
+  .hasil { order: 9; }
+
+  /* ---------- Unggah ---------- */
+  .kotak { padding: 36px 12px; border-radius: 24px; background: #fff; font-size: .875rem; }
+  .kotak::before { content: 'Mulai dari sebuah gambar'; display: block; margin-bottom: 4px; font: 700 1.25rem var(--font-judul); color: var(--navy); }
+  .dipakai { grid-template-columns: 72px minmax(0, 1fr); align-items: center; gap: 12px; padding: 8px; background: #fff; border-radius: 16px; }
+  .dipakai canvas { height: 48px; border-radius: 10px; }
+  .ganti { font-size: .875rem; }
+
+  /* ---------- Tipe buta warna: 2x2 sebelum ada gambar ---------- */
+  .studio #pengaturan > .tipe { grid-column: auto; flex-direction: column; align-items: flex-start; gap: 6px; padding: 12px; border-radius: 16px; }
+  .tipe small { font-size: .8125rem; }
+  .studio:has(#pengaturan:disabled) :is(.tipe, .nomor.parah, #parah, .ujung) { opacity: .5; }
+
+  /* ---------- Sebelum ada gambar, bagian hasil disembunyikan ---------- */
+  .studio:has(#bingkai[hidden]) :is(.grup, .panggung, .titik-warna, .strip, .hasil) { display: none; }
+
+  /* ---------- Gambar, lensa, pembatas ---------- */
+  .grup { justify-content: stretch; }
+  .grup label { flex: 1; }
+  .grup span { padding: 10px 4px; text-align: center; font-size: .9375rem; }
+  .panggung { overflow: hidden; height: 270px; border-radius: 24px; background: #fff; box-shadow: var(--bayang); }
+  .bingkai { touch-action: pan-y; } /* geser vertikal tetap bisa scroll */
+  [data-mode="lensa"] #c-atas { clip-path: circle(65px at var(--x, 50%) var(--y, 50%)); }
+  .cincin { left: calc(var(--x, 50%) - 65px); top: calc(var(--y, 50%) - 65px); width: 130px; height: 130px; border-width: 4px; }
+  .label-lensa { top: calc(var(--y, 50%) + 72px); font-size: .8125rem; }
+  .titik-warna { padding: 0; }
+  .titik-warna p, .titik-warna li b, .titik-warna li small { font-size: .875rem; }
+  .titik-warna li { min-height: 62px; padding: 10px; background: #fff; border-radius: 16px; }
+
+  /* ---------- Setelah ada gambar: kartu tipe digeser (gabungan pilihan + pratinjau) ---------- */
+  .studio:has(#bingkai:not([hidden])) .tipe { display: none; }
+  .strip { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; }
+  .mini { flex: 0 0 156px; height: auto; padding: 8px; border: 0; border-radius: 20px; background: #fff; text-align: left; }
+  .mini canvas { height: 76px; border-radius: 12px; object-fit: cover; }
+  .mini span { position: static; display: block; padding: 6px 0 0; border-radius: 0; background: none; font-size: .9375rem; }
+  .mini span::before { content: ''; display: block; width: 28px; height: 12px; margin-bottom: 2px;
+    background: radial-gradient(circle at 6px 6px, var(--a) 6px, transparent 6.5px), radial-gradient(circle at 20px 6px, var(--b) 6px, transparent 6.5px); }
+  .mini span::after { display: block; font: 400 .8125rem var(--font-teks); }
+  .mini[data-tipe="deuteranopia"] { --a: #817420; --b: #756b38; }
+  .mini[data-tipe="protanopia"] { --a: #5f5520; --b: #7f7222; }
+  .mini[data-tipe="tritanopia"] { --a: #d5002f; --b: #1f7a6c; }
+  .mini[data-tipe="akromatopsia"] { --a: #6b6b6b; --b: #6b6b6b; }
+  .mini[data-tipe="deuteranopia"] span::after { content: 'Sel M tidak bekerja'; }
+  .mini[data-tipe="protanopia"] span::after { content: 'Sel L tidak bekerja'; }
+  .mini[data-tipe="tritanopia"] span::after { content: 'Sel S tidak bekerja'; }
+  .mini[data-tipe="akromatopsia"] span::after { content: 'Hampir tanpa warna'; }
+  .mini[aria-pressed="true"] { background: var(--navy); }
+  .mini[aria-pressed="true"] span { color: #fff; }
+
+  /* ---------- Hasil ---------- */
+  .kolom .hasil { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 20px; border-radius: 24px 64px 24px 24px; }
+  .studio:has(#bingkai[hidden]) .kolom .hasil { display: none; }
+  .skor #baris-skor > div { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; }
+  .skor #baris-skor s { grid-area: 2 / 1 / 3 / -1; }
+  .skor #baris-skor > div > :last-child { grid-area: 1 / 2; }
+
+  /* ---------- Lihat detail: lembar dari bawah ---------- */
+  .kolom .detail { position: fixed; inset: auto 0 0 0; z-index: 30; max-height: 88dvh; overflow-y: auto; padding: 20px 16px 32px;
+    border-radius: 28px 28px 0 0; font-size: .875rem; box-shadow: 0 0 0 100vmax rgb(6 19 34 / .65); }
+  .d-kepala h2 { font-size: 1.25rem; }
+  .detail th, .detail td { padding: 8px 4px; font-size: .8125rem; }
+  .d-kartu { grid-template-columns: 1fr; gap: 10px; padding-right: 0; }
+  .d-kartu small { font-size: .8125rem; }
+}

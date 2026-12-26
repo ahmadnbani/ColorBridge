@@ -203,3 +203,19 @@ input[type="range"] { height: calc(var(--s) * 34); }
 
 /* Layar pendek: kalimat pengantar disembunyikan supaya gambar tetap kebagian ruang */
 @media (max-height: 760px) { .detail > p { display: none; } }
+
+/* Perbaikan: tinggi area gambar ikut kotaknya, bukan ikut panel Titik warna */
+@media (min-width: 861px) {
+  .kanvas { grid-template-rows: minmax(0, 1fr); } /* baris tidak boleh melar melebihi kotak */
+  .titik-warna { min-height: 0; overflow-y: auto; scrollbar-width: thin; } /* cadangan: bisa di-scroll */
+}
+
+/* Layar pendek (laptop): panel Titik warna dipadatkan supaya tiga warna tetap muat */
+@media (min-width: 861px) and (max-height: 820px) {
+  .titik-warna { gap: 6px; padding: 12px 20px; }
+  .titik-warna b, .titik-warna li b, .titik-warna li small { font-size: 15px; line-height: 1.25; }
+  .titik-warna p { font-size: 14px; line-height: 1.35; }
+  .titik-warna ul { gap: 4px; min-height: 0; }
+  .titik-warna li i { width: 32px; height: 32px; }
+  .titik-warna li i.kecil { width: 22px; height: 22px; }
+}

@@ -1,0 +1,96 @@
+/* mobile-belajar.css - Belajar versi HP (<= 720px). Header dan menu bawah ikut mobile.css */
+@media (max-width: 720px) {
+  .navbar { position: relative; z-index: 20; }
+  .belajar-halaman .awal { height: auto; }
+  .belajar { display: flex; flex-direction: column; gap: 16px; width: calc(100% - 32px); margin: 16px auto 0; padding-bottom: 96px; }
+
+  /* ---------- Daftar bab jadi angka 1-5 (penanda progres) ---------- */
+  .daftar { align-self: stretch; gap: 10px; padding: 14px; border-radius: 24px; }
+  .daftar > div:first-child { display: flex; align-items: baseline; gap: 10px; }
+  .judul-daftar { font-size: 1.25rem; }
+  .daftar p, .progres { font-size: .8125rem; }
+  .daftar ol { grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .bab { justify-content: center; height: 44px; padding: 0; gap: 0; font-size: 0; border-radius: 999px; background: #eaf3fa; } /* nama bab disembunyikan, tetap terbaca screen reader */
+  .bab i { background: none; font-size: 1rem; font-weight: 700; }
+  .bab[aria-current] i { background: none; color: #fff; }
+
+  /* ---------- Judul bab ---------- */
+  .isi, .isi.baru { display: flex; flex-direction: column; gap: 14px; }
+  .isi[hidden] { display: none; }
+  .kepala h1 { font-size: 2rem; }
+  .kepala p { font-size: 1rem; line-height: 1.5; }
+
+  /* ---------- Bab 1: tombol sel dan grafik ---------- */
+  .sel-baris { flex-direction: column; align-items: stretch; gap: 8px; }
+  .sel-chip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } /* tiga kolom sama lebar */
+  .chip { flex-direction: column; justify-content: center; gap: 4px; min-width: 0; height: auto; min-height: 58px;
+    padding: 6px; font-size: .875rem; white-space: normal; text-align: center; line-height: 1.2; } /* teks boleh 2 baris */
+  .garis { width: 16px; }
+  .sel-baris small { flex: none; text-align: left; font-size: .8125rem; }
+  .diagram { padding: 18px 14px; gap: 12px; border-radius: 24px; }
+  .kurva { height: 160px; }
+  .kurva path { stroke-width: 3px; }
+  .penanda { width: 26px; height: 26px; font-size: .875rem; }
+  .sumbu, .batang-warna b { font-size: .8125rem; }
+  .sumbu .akhir { right: -8px; } /* beri jarak dari angka 650 */
+  .spektrum { height: 30px; }
+
+  /* ---------- Bab 2: peta dulu, lalu empat tipe 2x2 ---------- */
+  .tipe-isi, .daftar-tipe, .panggung-tipe { display: contents; }
+  .peta-bingkai { order: 1; height: 250px; flex: none; border-radius: 24px; }
+  .isi .kepala { order: 0; }
+  .kartu-tipe { order: 2; padding: 12px; border-radius: 16px; }
+  .penjelasan { order: 3; }
+  .anomali { order: 4; flex: none; font-size: .9375rem; border-radius: 24px; padding: 20px; }
+  .isi[data-bab="2"]:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+  .isi[data-bab="2"] :is(.kepala, .peta-bingkai, .penjelasan, .anomali) { grid-column: 1 / -1; }
+  .baris-tipe { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .baris-tipe b { font-size: .9375rem; }
+  .kartu-tipe small { font-size: .8125rem; }
+  .penjelasan { padding: 20px; border-radius: 24px; gap: 8px; }
+  .penjelasan h3 { font-size: 1.25rem; }
+  .penjelasan p, .contoh-warna { font-size: .9375rem; }
+
+  /* ---------- Bab 3: tahap 3x2 di atas, lalu pratinjau dan penjelasan ---------- */
+  .proses { display: flex; flex-direction: column; }
+  .rol { order: -1; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .tahap .gambar { height: 60px; border-radius: 14px; }
+  .nama-tahap { font-size: .8125rem; }
+  .nama-tahap i, .tiga i { width: 20px; height: 20px; font-size: .75rem; }
+  .pentas { grid-template-columns: minmax(0, 1fr); }
+  .pratinjau { min-height: 0; padding: 10px; border-radius: 24px; }
+  .satu { height: 230px; }
+  .tiga { gap: 6px; }
+  .tiga img { height: 100px; border-radius: 12px; }
+  .tiga figcaption { font-size: .8125rem; gap: 4px; }
+  .banding-metode { grid-template-rows: auto auto; }
+  .banding-metode img { height: 90px; }
+  .pemenang img { height: 170px; }
+  .penjelasan-tahap { padding: 20px; border-radius: 24px 64px 24px 24px; }
+  .penjelasan-tahap h3 { font-size: 1.25rem; }
+  .penjelasan-tahap p { font-size: .9375rem; }
+  .batang { grid-template-columns: 6.5rem minmax(0, 1fr) 2.5rem; font-size: .875rem; }
+  .skor-contoh { gap: 12px; font-size: .875rem; }
+  .skor-contoh div { grid-template-columns: 6.5rem minmax(0, 1fr) 2.5rem; gap: 8px; }
+
+  /* ---------- Bab 4: lima kartu ditumpuk, sudut selang-seling ---------- */
+  .tips, .baris.b1, .baris.b2 { display: flex; flex-direction: column; gap: 14px; }
+  .tip { padding: 22px; gap: 12px; }
+  .tip p { font-size: .9375rem; }
+  .t1, .t3, .t5 { border-radius: 24px 72px 24px 24px; }
+  .t2, .t4 { border-radius: 72px 24px 24px 24px; padding-top: 36px; }
+  .lampu::before { width: 56px; height: 56px; font-size: 1.25rem; }
+  .t1 .lampu, .lampu { font-size: .875rem; }
+  .lampu-dua { gap: 20px; }
+  .pola i { width: 48px; }
+  .garis-pola { height: 56px; } .titik-pola { height: 44px; } .blok { height: 32px; }
+  .aa { width: 56px; height: 44px; }
+  .palet i { width: 32px; height: 32px; }
+
+  /* ---------- Bab 5: pertanyaan dulu, lalu catatan dan ajakan ---------- */
+  .tanya-isi { display: flex; flex-direction: column; gap: 14px; }
+  .faq { order: -1; gap: 8px; overflow: visible; }
+  .catatan-diag, .ajakan-kecil { padding: 22px; font-size: .9375rem; }
+  .tanya button { padding: 14px 16px; font-size: .9375rem; }
+  .tanya p { padding: 0 16px 14px; font-size: .9375rem; }
+}

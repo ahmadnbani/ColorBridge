@@ -99,6 +99,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.addEventListener('click', nanti);
     document.addEventListener('change', nanti);
     window.addEventListener('resize', geser);
+    new ResizeObserver(geser).observe(kotak); // ukur ulang pil saat tombol baru muncul atau ukurannya berubah
 
     document.fonts.ready.then(() => {
       geser();                                                // posisi awal, tanpa gerakan

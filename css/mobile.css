@@ -1,6 +1,7 @@
 /* mobile.css - Beranda versi HP. Hanya aktif di layar <= 720px */
 @media (max-width: 720px) {
   body { padding-bottom: 0; }
+  .navbar { position: relative; z-index: 20; }
 
   /* ---------- Header dan menu bawah mengambang ---------- */
   .navbar { height: 56px; margin-top: 16px; padding: 0 16px; justify-content: flex-start; }

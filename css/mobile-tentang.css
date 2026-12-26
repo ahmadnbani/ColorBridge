@@ -1,0 +1,92 @@
+/* mobile-tentang.css - Tentang versi HP (<= 720px). Header dan menu bawah ikut mobile.css */
+@media (max-width: 720px) {
+  .navbar { position: relative; z-index: 20; }
+  .awal.tentang { height: auto; min-height: 100dvh; }
+  .tentang .isi { width: calc(100% - 32px); padding: 16px 0 96px; }
+  .tentang h1 { font-size: 2rem; margin-bottom: 8px; }
+  .tentang .proses { margin-bottom: 16px; } /* jarak "6 Hasil" ke kartu Machado */
+  .tentang .info { margin-top: 16px; }      /* jarak "Lima bagian kerja" ke kotak mata kuliah */
+
+  /* ---------- Enam tab jadi kisi 3x2 ---------- */
+  .tab { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 6px; margin-bottom: 16px; border: 0; border-radius: 20px; background: #fff; }
+  .tab button { min-height: 44px; padding: 0; border: 0; border-radius: 999px; font-weight: 700; color: var(--navy); }
+  .tab button[aria-selected="true"] { background: var(--navy); color: #fff; }
+
+  /* ---------- Cerita: gambar di atas, lalu tiga langkah ---------- */
+  .cerita:not([hidden]) { display: flex; flex-direction: column; gap: 14px; }
+  .cerita > div { display: contents; }
+  .cerita h1 { order: -3; margin: 0; }
+  .cerita .sub { order: -2; margin: 0; }
+  .gambar { order: -1; height: 240px; }
+  .alur3 li { grid-template-columns: 40px minmax(0, 1fr); gap: 2px 12px; padding: 14px; margin-bottom: 8px; border: 0; border-radius: 16px; background: #fff; }
+  .alur3 i { grid-row: span 2; align-self: center; width: 40px; height: 40px; }
+  .alur3 li:last-child { background: var(--navy); color: #d3e3f0; }
+  .alur3 li:last-child b { color: #fff; }
+  .alur3 li:last-child i { background: #f5c75a; color: var(--navy); }
+  .lampu-kartu { margin: 0; padding: 18px; }
+
+  /* ---------- Metode: enam langkah + kartu rujukan ---------- */
+  .proses { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .proses li { min-height: 62px; padding: 10px 12px 10px 64px; border-radius: 16px; background: #fff; }
+  .proses li::before { position: absolute; left: 12px; top: 11px; width: 40px; height: 40px; margin: 0; }
+  .proses .kunci { background: var(--navy); color: #d3e3f0; }
+  .proses .kunci b { color: #fff; }
+  .proses .kunci::before { background: #f5c75a; border-color: #f5c75a; color: var(--navy); }
+  #metode .gulung { overflow: visible; padding: 0; background: none; box-shadow: none; }
+  #metode table { min-width: 0; }
+  #metode :is(table, tbody, tr, th, td) { display: block; }
+  #metode thead { display: none; }
+  #metode th, #metode td { padding: 2px 0; border: 0; }
+  #metode tr { margin-bottom: 12px; padding: 18px; border-radius: 24px 56px 24px 24px; background: #fff; box-shadow: var(--bayang); }
+  #metode tr > th:nth-last-child(4) { font-size: .8125rem; color: var(--biru); } /* nama langkah */
+  #metode tr > th:nth-last-child(3) { font: 700 1.25rem var(--font-judul); }      /* nama rujukan */
+  #metode td:last-child { font-weight: 700; color: var(--navy); }
+  #metode td:last-child::before { content: 'Dipakai untuk: '; }
+
+  /* ---------- Pengujian: ringkasan dulu, lalu grafik per gambar ---------- */
+  .uji { display: flex; flex-direction: column; align-items: stretch; gap: 14px; }
+  .uji aside { display: contents; }
+  .uji aside > :nth-child(1) { order: -2; padding: 20px; }
+  .uji aside > :nth-child(2) { order: -1; margin: 0; padding: 14px 18px; border-radius: 20px; background: #fff; }
+  .uji aside > :nth-child(3) { margin: 0; padding: 18px; border-radius: 20px; background: #fbefd7; }
+  .uji .gulung { overflow: visible; padding: 0; background: none; box-shadow: none; }
+  .baris-uji { grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; padding: 14px 18px; border: 0; border-radius: 20px; background: #fff; }
+  .baris-uji > :first-child, .baris-uji > .jalur-titik { grid-column: 1 / -1; }
+
+  /* ---------- Batasan ---------- */
+  .dua-kolom { gap: 12px; }
+  .dua-kolom > div { padding: 18px; border-radius: 20px; background: #fff; }
+  .dua-kolom > div + div { background: #fbefd7; }
+  .dua-kolom h2 { margin-top: 0; }
+  .gelap-kotak { padding: 20px; }
+  .rute { flex-direction: column; align-items: stretch; gap: 10px; }
+  .rute i { display: none; }
+  .rute > :not(i) { position: relative; display: flex; align-items: center; min-height: 64px; padding: 10px 12px 10px 64px; border-radius: 16px; background: #fff; color: var(--navy); }
+  .rute > :not(i)::before { position: absolute; left: 12px; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--navy); color: #fff; }
+  .rute .asal::before { content: '1'; }
+  .rute .proses-di::before { content: '2'; }
+  .rute s { background: none; border: 2px dashed #f5c75a; color: #f5c75a; } /* server: tidak pernah dikirimi */
+  .rute s::before { content: '✕'; background: #f5c75a; color: var(--navy); }
+
+  /* ---------- Tim ---------- */
+  .anggota { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .tentang ul.anggota { padding: 0; background: none; box-shadow: none; }
+  .anggota li { display: grid; grid-template-columns: 48px minmax(0, 1fr); align-content: center; column-gap: 12px; padding: 12px; border-radius: 16px; background: #fff; }
+  .anggota i { grid-row: span 2; align-self: center; width: 48px; margin: 0; font-size: 1rem; }
+  .anggota b { min-height: 0; }
+  .kerja { gap: 0; padding: 4px 18px; border-radius: 20px; background: #fff; }
+  .info { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 18px; border: 0; border-radius: 20px; background: var(--navy); color: #b9cfe0; }
+  .info dd { color: #fff; }
+
+  /* ---------- Versi: garis waktu ke bawah, sitasi, masukan ---------- */
+  .riwayat { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .riwayat li { padding: 12px 14px 12px 48px; border-radius: 16px; background: #fff; }
+  .riwayat li::before { top: 16px; left: 16px; }
+  .riwayat strong { min-height: 0; }
+  .format { align-self: stretch; }
+  .format button { flex: 1; min-height: 44px; padding: 0; }
+  #sitasi { min-height: 0; overflow-wrap: anywhere; }
+  .kutip #salin { grid-column: 1 / -1; grid-row: 4; margin-bottom: 12px; }
+  .kutip .meta { grid-column: 1 / -1; grid-row: 5; gap: 8px 24px; }
+  .kutip > div + div { padding: 18px; border-radius: 20px; background: #fff; }
+}
