@@ -56,6 +56,11 @@
           <label><input class="sr-only" type="radio" name="tampil" value="simulasi"><span>Simulasi</span></label>
           <label><input class="sr-only" type="radio" name="tampil" value="asli"><span>Asli</span></label>
         </fieldset>
+        <fieldset class="grup sumber studio-sumber" id="g-sumber" hidden><legend class="sr-only">Gambar yang disimulasikan</legend>
+          <b aria-hidden="true">Dari:</b>
+          <label><input class="sr-only" type="radio" name="sumber" value="asli" autocomplete="off" checked><span>Asli</span></label>
+          <label><input class="sr-only" type="radio" name="sumber" value="koreksi" autocomplete="off"><span>Hasil koreksi</span></label>
+        </fieldset>
         <fieldset class="grup" id="g-mode"><legend class="sr-only">Cara membandingkan</legend>
           <label><input class="sr-only" type="radio" name="mode" value="lensa" checked><span>Lensa</span></label>
           <label><input class="sr-only" type="radio" name="mode" value="pembatas"><span>Pembatas</span></label>
@@ -67,13 +72,14 @@
           <div class="kosong" id="kosong"><h2>Mulai dari sebuah gambar</h2><p>Tarik gambar ke kotak di panel kiri, atau klik kotaknya.</p></div>
           <div class="bingkai" id="bingkai" hidden>
             <canvas id="c-dasar" aria-label="Gambar kamu"></canvas>
-            <canvas id="c-atas" aria-label="Gambar seperti dilihat penderita"></canvas>
-            <span class="cincin"></span><span class="garis-bagi"></span><span class="label-lensa">Dilihat penderita</span>
+            <canvas id="c-atas" aria-label="Gambar hasil koreksi"></canvas>
+            <span class="cincin"></span><span class="garis-bagi"></span><span class="label-lensa">Hasil koreksi</span>
+            <span class="sisi sisi-kiri"><i id="teks-kiri">Asli</i></span><span class="sisi sisi-kanan"><i id="teks-kanan">Hasil koreksi</i></span>
           </div>
         </div>
         <aside class="titik-warna">
           <b>Titik warna</b>
-          <p>Ketuk gambar. Lingkaran besar = warna asli, lingkaran kecil = dilihat penderita.</p>
+          <p id="ket-titik">Ketuk gambar. Lingkaran besar = warna asli, lingkaran kecil = hasil koreksi.</p>
           <ul id="daftar"></ul>
         </aside>
       </div>

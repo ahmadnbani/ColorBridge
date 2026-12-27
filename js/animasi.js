@@ -64,7 +64,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // ===== STUDIO: sorotan yang meluncur di tombol Koreksi/Simulasi/Asli dan Lensa/Pembatas =====
 document.addEventListener('DOMContentLoaded', () => {
-  ['.studio-tab', '.studio-mode'].forEach(pilih => {
+  ['.studio-tab', '.studio-mode', '.studio-sumber'].forEach(pilih => {
     const kotak = document.querySelector(pilih);
     if (!kotak) return;                                       // halaman lain: lewati
 
@@ -89,6 +89,11 @@ document.addEventListener('DOMContentLoaded', () => {
       const aktif = radio.find(r => r.checked);
       if (!aktif) return;
       const t = sasaran(aktif).getBoundingClientRect(), k = kotak.getBoundingClientRect();
+      if (!t.width) return;                                   // kelompoknya sedang disembunyikan
+      if (!pil.offsetWidth) {                                 // baru pertama terlihat: langsung di tempat, tanpa meluncur
+        pil.style.transition = 'none';
+        requestAnimationFrame(() => requestAnimationFrame(() => pil.style.transition = ''));
+      }
       pil.style.width = `${t.width}px`;
       pil.style.height = `${t.height}px`;
       pil.style.translate = `${t.left - k.left - kotak.clientLeft}px ${t.top - k.top - kotak.clientTop}px`;

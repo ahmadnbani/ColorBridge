@@ -163,10 +163,24 @@ input[type="range"] { height: calc(var(--s) * 34); }
 .hasil p { line-height: 1.45; }
 .tautan { padding: 0; border: 0; background: none; font: 700 18px var(--font-teks); color: #fff; text-decoration: underline; cursor: pointer; }
 
-/* Simulasi dan Asli: tanpa lensa dan pembatas. Pilihan Lensa/Pembatas hanya untuk Koreksi */
-[data-tampil="simulasi"] #c-atas, [data-tampil="asli"] #c-atas,
-[data-tampil="simulasi"] .cincin, [data-tampil="asli"] .cincin, [data-tampil="simulasi"] .garis-bagi, [data-tampil="asli"] .garis-bagi,
-[data-tampil="simulasi"] .label-lensa, [data-tampil="asli"] .label-lensa { display: none; }
+/* Label dua sisi pembatas. Tiap label dipotong di garis yang sama dengan gambarnya, jadi label tidak pernah menempel di sisi yang salah saat pembatas digeser */
+.sisi { position: absolute; inset: 0; pointer-events: none; display: none; }
+.sisi i { position: absolute; bottom: 10px; padding: 4px 12px; border-radius: 999px; background: var(--navy); color: #fff; font: 700 16px/22px var(--font-teks); white-space: nowrap; }  /* bottom = nempel di pojok bawah gambar */
+.sisi-kiri { clip-path: inset(0 calc(100% - var(--x, 50%)) 0 0); }   /* hanya terlihat di kiri garis */
+.sisi-kiri i { left: 10px; }
+.sisi-kanan { clip-path: inset(0 0 0 var(--x, 50%)); }              /* hanya terlihat di kanan garis */
+.sisi-kanan i { right: 10px; }
+[data-mode="pembatas"] .sisi { display: block; }
+
+/* Pilihan "Dari" (khusus Simulasi): gaya sama dengan grup lain, sedikit lebih ramping supaya muat sebaris */
+.sumber { align-items: center; }
+.sumber > b { padding: 0 4px 0 12px; font-size: 16px; color: var(--navy); }
+.sumber label span { padding-inline: 12px; font-size: 16px; }
+
+/* Tab Asli: gambar polos, tanpa lensa, pembatas, dan label.
+   Harus di bawah aturan .sisi di atas supaya label benar-benar hilang */
+[data-tampil="asli"] #c-atas, [data-tampil="asli"] .cincin, [data-tampil="asli"] .garis-bagi,
+[data-tampil="asli"] .label-lensa, [data-tampil="asli"] .sisi { display: none; }
 .grup:disabled { opacity: .45; }
 
 /* Panel detail "Lihat detail" */

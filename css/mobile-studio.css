@@ -85,4 +85,10 @@
   .detail th, .detail td { padding: 8px 4px; font-size: .8125rem; }
   .d-kartu { grid-template-columns: 1fr; gap: 10px; padding-right: 0; }
   .d-kartu small { font-size: .8125rem; }
+
+    /* ---------- Pilihan "Dari" (tab Simulasi) ---------- */
+  #g-sumber { order: 3; }                 /* tepat di bawah tab Koreksi/Simulasi/Asli */
+  .sumber > b { font-size: .9375rem; }    /* ukuran huruf disamakan dengan tombol lain di HP */
+  .sumber label span { padding-inline: 4px; font-size: .9375rem; }
+  .sisi i { font-size: .8125rem; }        /* label pembatas seukuran label lensa */
 }

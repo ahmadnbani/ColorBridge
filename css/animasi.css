@@ -211,8 +211,8 @@ html.perbesar { overflow: hidden; }
 html.perbesar, html.perbesar body { background: #0c1a2b !important; }
 html.perbesar body { visibility: hidden; }
 
-/* ... kecuali gambar dan dua kelompok tombol */
-html.perbesar :is(#bingkai, .studio-tab, .studio-mode) { visibility: visible; }
+/* ... kecuali gambar dan kelompok tombol */
+html.perbesar :is(#bingkai, .studio-tab, .studio-mode, .studio-sumber) { visibility: visible; }
 
 html.perbesar #bingkai {
   position: fixed !important; z-index: 90;
@@ -225,3 +225,7 @@ html.perbesar #bingkai canvas { width: 100% !important; height: 100% !important;
 
 html.perbesar .studio-tab { position: fixed !important; top: 14px; left: 2vw; z-index: 100; margin: 0; }
 html.perbesar .studio-mode { position: fixed !important; top: 14px; right: 2vw; z-index: 100; margin: 0; }
+
+/* pilihan "Dari" di tengah atas; di layar sempit pindah ke bawah supaya tidak menimpa tombol lain */
+html.perbesar .studio-sumber { position: fixed !important; top: 14px; left: 0; right: 0; width: max-content; margin-inline: auto; z-index: 100; }
+@media (max-width: 1000px) { html.perbesar .studio-sumber { top: auto; bottom: 14px; } }

@@ -79,7 +79,7 @@ const namaWarna = (r, g, b) => {
 };
 
 let asli = null, kecil = null, dasar = null, kor = null, hasil = {}, awal = null, terbaik = 'kontras';
-let tipe = 'deuteranopia', sev = 1, tampil = 'koreksi', titik = [];
+let tipe = 'deuteranopia', sev = 1, tampil = 'koreksi', sumber = 'asli', titik = [];
 
 function potong(bitmap, w, h) {                // potong gambar mengisi kotak w x h
   const c = document.createElement('canvas'); c.width = w; c.height = h;
@@ -121,9 +121,12 @@ function render() {
   for (const m in METODE) hasil[m] = ukur(koreksi(sampel, tipe, sev, m), tipe, sev);
   terbaik = Object.keys(METODE).reduce((a, b) => hasil[b].skor > hasil[a].skor ? b : a);
   kor = koreksi(asli, tipe, sev, terbaik);     // koreksi penuh hanya untuk metode terpilih
-  dasar = tampil === 'koreksi' ? kor : tampil === 'simulasi' ? simulasi(asli, tipe, sev) : asli;
+  // Lapisan bawah = sisi kiri pembatas. Selalu gambar asli, kecuali Simulasi "Dari: Hasil koreksi"
+  dasar = tampil === 'simulasi' && sumber === 'koreksi' ? kor : asli;
   taruh($('c-dasar'), dasar);
-  if (tampil === 'koreksi') taruh($('c-atas'), simulasi(kor, tipe, sev));
+  // Lapisan atas = sisi kanan pembatas atau isi lensa
+  if (tampil === 'koreksi') taruh($('c-atas'), kor);                               // hasil koreksi
+  if (tampil === 'simulasi') taruh($('c-atas'), simulasi(dasar, tipe, sev));       // dilihat penderita
   minis.forEach(m => taruh(m.querySelector('canvas'), simulasi(kecil, m.dataset.tipe, sev)));
   daftarTitik(); isiHasil();
 }
@@ -143,14 +146,31 @@ function isiHasil() {
 }
 
 function ubah() {
-  tipe = nilai('tipe'); sev = $('parah').value / 100; tampil = nilai('tampil');
+  tipe = nilai('tipe'); sev = $('parah').value / 100; tampil = nilai('tampil'); sumber = nilai('sumber');
   $('parah-nilai').textContent = `${$('parah').value}%`;
   $('kanvas-besar').dataset.mode = nilai('mode'); $('kanvas-besar').dataset.tampil = tampil;
-  $('g-mode').disabled = tampil !== 'koreksi';   // lensa/pembatas hanya untuk Koreksi
+  $('g-mode').disabled = tampil === 'asli';      // lensa/pembatas untuk Koreksi dan Simulasi
+  $('g-sumber').hidden = tampil !== 'simulasi';  // pilihan "Dari" hanya di Simulasi
+  tulisLabel();
   minis.forEach(m => m.setAttribute('aria-pressed', m.dataset.tipe === tipe));
   gambarUlang();
 }
 document.addEventListener('input', ubah);
+
+// Nama tiap sisi mengikuti tab, supaya jelas mana gambar yang mana
+function tulisLabel() {
+  const dariKoreksi = tampil === 'simulasi' && sumber === 'koreksi';
+  const kiri = dariKoreksi ? 'Hasil koreksi' : 'Asli';
+  const kanan = tampil === 'simulasi' ? 'Dilihat penderita' : 'Hasil koreksi';
+  $('teks-kiri').textContent = kiri;
+  $('teks-kanan').textContent = kanan;
+  document.querySelector('.label-lensa').textContent = kanan;
+  $('c-dasar').setAttribute('aria-label', `Gambar ${kiri.toLowerCase()}`);
+  $('c-atas').setAttribute('aria-label', `Gambar ${kanan.toLowerCase()}`);
+  // arti lingkaran kecil di panel Titik warna
+  const kecilnya = tampil === 'koreksi' ? 'hasil koreksi' : dariKoreksi ? 'hasil koreksi dilihat penderita' : 'dilihat penderita';
+  $('ket-titik').textContent = `Ketuk gambar. Lingkaran besar = warna asli, lingkaran kecil = ${kecilnya}.`;
+}
 minis.forEach(m => m.addEventListener('click', () => { document.querySelector(`input[name="tipe"][value="${m.dataset.tipe}"]`).checked = true; ubah(); }));
 
 // Lensa dan pembatas mengikuti kursor atau jari
@@ -171,7 +191,10 @@ bingkai.addEventListener('click', e => {
 });
 function daftarTitik() {
   $('daftar').innerHTML = titik.map(([r, g, b]) => {
-    const s = simulasi(new ImageData(new Uint8ClampedArray([r, g, b, 255]), 1, 1), tipe, sev).data;
+    const px = new ImageData(new Uint8ClampedArray([r, g, b, 255]), 1, 1);
+    // warna lingkaran kecil = warna yang sama di sisi kanan gambar
+    const s = (tampil === 'koreksi' ? koreksi(px, tipe, sev, terbaik)
+      : simulasi(tampil === 'simulasi' && sumber === 'koreksi' ? koreksi(px, tipe, sev, terbaik) : px, tipe, sev)).data;
     return `<li><i style="background:rgb(${r} ${g} ${b})"></i><div><b>${namaWarna(r, g, b)}</b><small>${hex(r, g, b)}</small></div><i class="kecil" style="background:rgb(${s[0]} ${s[1]} ${s[2]})"></i></li>`;
   }).join('');
 }
