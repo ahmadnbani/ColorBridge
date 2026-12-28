@@ -9,11 +9,15 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/beranda.css">
   <link rel="stylesheet" href="css/studio.css">
+  <link rel="stylesheet" href="css/tutorial.css">
   <link rel="stylesheet" href="css/animasi.css">
   <link rel="stylesheet" href="css/mobile.css">
   <link rel="stylesheet" href="css/mobile-studio.css">
+  <link rel="stylesheet" href="css/kamera.css">
   <script src="js/animasi.js"></script>
   <script type="module" src="js/studio.js"></script>
+  <script type="module" src="js/kamera.js"></script>
+  <script type="module" src="js/tutorial.js"></script>
 </head>
 <body class="studio-halaman">
 <div class="awal">
@@ -39,7 +43,7 @@
       <fieldset id="pengaturan" disabled>
         <legend class="sr-only">Tipe buta warna dan keparahan</legend>
         <div class="nomor"><i>2</i>Tipe buta warna</div>
-        <label class="tipe"><input class="sr-only" type="radio" name="tipe" value="deuteranopia" autocomplete="off" checked><span class="titik" style="--a:#817420;--b:#756b38"></span><span><b>Deuteranopia</b><small>Sel M tidak bekerja</small></span></label>
+        <label class="tipe"><input class="sr-only" type="radio" name="tipe" value="deuteranopia" autocomplete="off"><span class="titik" style="--a:#817420;--b:#756b38"></span><span><b>Deuteranopia</b><small>Sel M tidak bekerja</small></span></label>
         <label class="tipe"><input class="sr-only" type="radio" name="tipe" value="protanopia" autocomplete="off"><span class="titik" style="--a:#5f5520;--b:#7f7222"></span><span><b>Protanopia</b><small>Sel L tidak bekerja</small></span></label>
         <label class="tipe"><input class="sr-only" type="radio" name="tipe" value="tritanopia" autocomplete="off"><span class="titik" style="--a:#d5002f;--b:#1f7a6c"></span><span><b>Tritanopia</b><small>Sel S tidak bekerja</small></span></label>
         <label class="tipe"><input class="sr-only" type="radio" name="tipe" value="akromatopsia" autocomplete="off"><span class="titik" style="--a:#6b6b6b;--b:#6b6b6b"></span><span><b>Akromatopsia</b><small>Hampir tanpa warna</small></span></label>
@@ -52,9 +56,9 @@
     <section class="kolom">
       <div class="bilah">
         <fieldset class="grup"><legend class="sr-only">Gambar yang ditampilkan</legend>
-          <label><input class="sr-only" type="radio" name="tampil" value="koreksi" checked><span>Koreksi</span></label>
+          <label><input class="sr-only" type="radio" name="tampil" value="koreksi"><span>Koreksi</span></label>
           <label><input class="sr-only" type="radio" name="tampil" value="simulasi"><span>Simulasi</span></label>
-          <label><input class="sr-only" type="radio" name="tampil" value="asli"><span>Asli</span></label>
+          <label><input class="sr-only" type="radio" name="tampil" value="asli" checked><span>Asli</span></label>
         </fieldset>
         <fieldset class="grup sumber studio-sumber" id="g-sumber" hidden><legend class="sr-only">Gambar yang disimulasikan</legend>
           <b aria-hidden="true">Dari:</b>
@@ -85,7 +89,7 @@
       </div>
 
       <div class="strip">
-        <button class="mini" data-tipe="deuteranopia" aria-pressed="true" disabled><canvas width="390" height="156"></canvas><span>Deuteranopia</span></button>
+        <button class="mini" data-tipe="deuteranopia" aria-pressed="false" disabled><canvas width="390" height="156"></canvas><span>Deuteranopia</span></button>
         <button class="mini" data-tipe="protanopia" aria-pressed="false" disabled><canvas width="390" height="156"></canvas><span>Protanopia</span></button>
         <button class="mini" data-tipe="tritanopia" aria-pressed="false" disabled><canvas width="390" height="156"></canvas><span>Tritanopia</span></button>
         <button class="mini" data-tipe="akromatopsia" aria-pressed="false" disabled><canvas width="390" height="156"></canvas><span>Akromatopsia</span></button>

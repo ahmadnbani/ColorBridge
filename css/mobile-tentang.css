@@ -1,4 +1,5 @@
 /* mobile-tentang.css - Tentang versi HP (<= 720px). Header dan menu bawah ikut mobile.css */
+.pil-tab { display: none; }   /* pil disembunyikan di laptop */
 @media (max-width: 720px) {
   .navbar { position: relative; z-index: 20; }
   .awal.tentang { height: auto; min-height: 100dvh; }
@@ -7,10 +8,23 @@
   .tentang .proses { margin-bottom: 16px; } /* jarak "6 Hasil" ke kartu Machado */
   .tentang .info { margin-top: 16px; }      /* jarak "Lima bagian kerja" ke kotak mata kuliah */
 
-  /* ---------- Enam tab jadi kisi 3x2 ---------- */
-  .tab { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 6px; margin-bottom: 16px; border: 0; border-radius: 20px; background: #fff; }
-  .tab button { min-height: 44px; padding: 0; border: 0; border-radius: 999px; font-weight: 700; color: var(--navy); }
-  .tab button[aria-selected="true"] { background: var(--navy); color: #fff; }
+    /* ---------- Enam tab: satu pil, nama bagian muncul sebagai menu ---------- */
+  .tentang .tab-wadah { position: relative; z-index: 15; margin-bottom: 16px; }
+
+  .pil-tab { display: flex; align-items: center; gap: 12px; width: 100%; padding: 6px 18px 6px 6px; border: 0; border-radius: 999px;
+    background: #fff; box-shadow: var(--bayang); font: 700 .9375rem var(--font-teks); color: var(--navy); text-align: left; cursor: pointer; }
+  .pil-tab-nomor { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--navy); color: #fff; font-size: 1.0625rem; }
+  .pil-tab-teks { flex: 1; }                      /* dorong "Daftar bagian" ke kanan */
+  .pil-tab-aksi { color: var(--biru); font-size: .875rem; }
+  .pil-tab svg { flex: none; width: 16px; height: 16px; fill: none; stroke: var(--biru); stroke-width: 2.5; stroke-linecap: round; transition: rotate .25s; }
+  .tab-wadah.terbuka .pil-tab svg { rotate: 180deg; }   /* panah membalik saat terbuka */
+
+  /* daftar tab jadi menu melayang */
+  .tentang .tab-wadah .tab { display: none; position: absolute; top: calc(100% + 8px); left: 0; right: 0; grid-template-columns: minmax(0, 1fr);
+    gap: 4px; margin: 0; padding: 8px; overflow: visible; border: 0; border-radius: 28px; background: #fff; box-shadow: var(--bayang); }
+  .tentang .tab-wadah.terbuka .tab { display: grid; }
+  .tentang .tab-wadah .tab button { width: 100%; min-height: 48px; padding: 8px 18px; border: 0; border-radius: 999px; background: none; color: var(--navy); text-align: left; font-size: .9375rem; font-weight: 400; }
+  .tentang .tab-wadah .tab button[aria-selected="true"] { background: var(--navy); color: #fff; font-weight: 700; }
 
   /* ---------- Cerita: gambar di atas, lalu tiga langkah ---------- */
   .cerita:not([hidden]) { display: flex; flex-direction: column; gap: 14px; }

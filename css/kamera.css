@@ -1,0 +1,66 @@
+/* ===== Tombol "Ambil foto" di baris 1 Gambar ===== */
+.kamera-tombol {
+  margin-left: auto;                         /* dorong ke kanan */
+  display: inline-flex; align-items: center; gap: 6px;
+  height: max(28px, calc(var(--s, 1px) * 32)); padding: 0 12px;
+  border: 2px solid var(--biru); border-radius: 10px; background: #fff;
+  color: var(--biru); font: 700 var(--f2, 15px) var(--font-teks); cursor: pointer;
+}
+.kamera-tombol:hover { background: var(--biru); color: #fff; }
+.kamera-tombol svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+
+/* ===== Jendela kamera ===== */
+.kam {
+  margin: auto;                              /* base.css menghapus margin, jadi dikembalikan agar di tengah */
+  width: min(600px, 100% - 24px); padding: 16px; border: 0; border-radius: 16px;
+  background: #fff; color: var(--teks); box-shadow: var(--bayang);
+}
+.kam::backdrop { background: rgb(6 19 34 / .72); }
+.kam-kepala { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.kam h2 { font: 700 22px var(--font-judul); color: var(--navy); }
+.kam button { min-height: 46px; border: 2px solid var(--navy); border-radius: 10px; background: #fff; color: var(--navy); font: 700 16px var(--font-teks); cursor: pointer; }
+.kam-kepala button { width: 40px; min-height: 40px; border-color: rgb(16 36 58 / .2); }
+
+.kam-layar { position: relative; height: min(420px, 56dvh); border-radius: 10px; overflow: hidden; background: var(--navy); }
+.kam-layar video, .kam-layar img { width: 100%; height: 100%; object-fit: contain; }
+.kam-layar p { display: grid; place-items: center; height: 100%; padding: 32px; text-align: center; color: #fff; }
+
+/* siku bidik di empat pojok */
+.kam-layar::after {
+  --g: linear-gradient(#fff, #fff);
+  content: ''; position: absolute; inset: 14px; pointer-events: none;
+  background:
+    var(--g) left top / 26px 3px, var(--g) left top / 3px 26px,
+    var(--g) right top / 26px 3px, var(--g) right top / 3px 26px,
+    var(--g) left bottom / 26px 3px, var(--g) left bottom / 3px 26px,
+    var(--g) right bottom / 26px 3px, var(--g) right bottom / 3px 26px;
+  background-repeat: no-repeat;
+}
+
+.kam-kaki { display: flex; gap: 10px; margin-top: 12px; }
+.kam-kaki button { flex: 1; }
+.kam .kam-utama { background: var(--navy); color: #fff; }
+.kam button:disabled { opacity: .45; cursor: default; }
+
+@media (max-width: 720px) {
+  .kamera-tombol { height: 40px; font-size: .875rem; }
+}
+
+/* ===== Tombol jepret: bulat dengan ikon kamera ===== */
+.kam-kaki { position: relative; justify-content: center; align-items: center; margin-top: 16px; padding: 3px 0; }
+
+.kam .kam-kaki [data-kam="jepret"] {
+  flex: none; display: grid; place-items: center;
+  width: 68px; height: 68px; border-radius: 50%;
+  border: 4px solid #fff;                       /* celah putih di antara isi dan cincin */
+  box-shadow: 0 0 0 3px var(--navy);            /* cincin luar */
+  transition: scale .15s;
+}
+.kam [data-kam="jepret"]:active { scale: .9; }  /* efek ditekan */
+.kam [data-kam="jepret"] svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+
+/* "Ganti kamera" di sisi kiri, supaya tombol jepret tetap pas di tengah */
+.kam .kam-kaki [data-kam="ganti"] {
+  position: absolute; left: 0; flex: none;
+  max-width: calc(50% - 48px); padding: 0 14px; font-size: 14px;
+}

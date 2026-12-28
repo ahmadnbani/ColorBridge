@@ -25,7 +25,16 @@
   <main class="belajar">
     <nav class="daftar" aria-label="Daftar bab">
       <div><strong class="judul-daftar">Belajar</strong><p>Lima bab singkat.</p></div>
-      <ol>
+
+      <!-- pil pembuka daftar bab, hanya tampil di HP -->
+      <button class="pil-bab" type="button" aria-expanded="false" aria-controls="menu-bab">
+        <span class="pil-nomor" id="pil-nomor">1</span>
+        <span class="pil-teks" id="pil-teks">Bab 1 dari 5</span>
+        <span class="pil-aksi">Daftar bab</span>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg>
+      </button>
+
+      <ol id="menu-bab">
         <li><button class="bab" data-ke="1"><i>1</i>Cara mata melihat warna</button></li>
         <li><button class="bab" data-ke="2"><i>2</i>Empat tipe</button></li>
         <li><button class="bab" data-ke="3"><i>3</i>Intip proses</button></li>

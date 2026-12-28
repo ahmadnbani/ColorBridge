@@ -1,0 +1,87 @@
+/* ===== Tombol "Cara pakai Studio" (pojok bawah panel kiri) ===== */
+.tur-tombol {
+  --pelangi: linear-gradient(90deg, #f59e0b, #ec4899, #14b8a6, #2563eb, #7c3aed); /* warna logo */
+  margin-top: auto;                 /* dorong ke dasar panel */
+  display: flex; align-items: center; gap: 12px;
+  padding: calc(var(--s, 1px) * 8) 14px;
+  border: 2px solid transparent; border-radius: 14px;
+  /* trik garis tepi gradasi: putih di dalam, pelangi di tepi */
+  background: linear-gradient(#fff, #fff) padding-box, var(--pelangi) border-box;
+  color: var(--navy); font: 700 var(--f2, 16px)/1.25 var(--font-teks);
+  text-align: left; cursor: pointer; transition: translate .25s, box-shadow .25s;
+}
+.tur-tombol:hover { translate: 0 -2px; box-shadow: var(--bayang); }
+.tur-tombol i {                     /* bulatan tanda tanya */
+  flex: none; display: grid; place-items: center; width: 30px; height: 30px;
+  border-radius: 50%; background: var(--navy); color: #fff; font-style: normal;
+}
+.tur-tombol small { display: none; font-weight: 400; font-size: .85em; color: var(--teks); }
+.tur-tombol--baru small { display: block; }               /* ajakan untuk pengunjung pertama */
+.tur-tombol--baru i { animation: tur-denyut 1.8s ease-out infinite; }
+@keyframes tur-denyut {
+  from { box-shadow: 0 0 0 0 rgb(0 114 178 / .6); }
+  to   { box-shadow: 0 0 0 12px rgb(0 114 178 / 0); }
+}
+
+/* ===== Lapisan tutorial (dialog selayar penuh) ===== */
+.tur { position: fixed; inset: 0; width: 100%; height: 100%; max-width: 100%; max-height: 100%; border: 0; background: transparent; overflow: hidden; }
+.tur::backdrop { background: transparent; }               /* gelapnya dibuat oleh .tur-sorot */
+
+/* Lubang sorotan: bayangan raksasa menggelapkan semua di luarnya */
+.tur-sorot {
+  position: absolute; border-radius: 22px; outline: 3px solid #fff; pointer-events: none;
+  box-shadow: 0 0 0 200vmax rgb(6 19 34 / .68);
+  transition: left .45s, top .45s, width .45s, height .45s;
+}
+
+/* Kartu petunjuk */
+.tur-kartu {
+  position: absolute; width: 340px; display: grid; gap: 12px; padding: 20px;
+  border-radius: 16px; background: #fff; box-shadow: var(--bayang);
+  color: var(--teks); font: 16px/1.5 var(--font-teks);
+  transition: left .45s cubic-bezier(.16, 1, .3, 1), top .45s cubic-bezier(.16, 1, .3, 1);
+}
+.tur-kartu h2 { font: 700 22px/1.25 var(--font-judul); color: var(--navy); }
+
+/* Ekor kartu yang menunjuk ke bagian yang dijelaskan */
+.tur-ekor { position: absolute; width: 16px; height: 16px; background: #fff; rotate: 45deg; }
+[data-sisi="kanan"] .tur-ekor { left: -8px; top: calc(var(--ekor) - 8px); }
+[data-sisi="kiri"]  .tur-ekor { right: -8px; top: calc(var(--ekor) - 8px); }
+[data-sisi="atas"]  .tur-ekor { bottom: -8px; left: calc(var(--ekor) - 8px); }
+[data-sisi="bawah"] .tur-ekor { top: -8px; left: calc(var(--ekor) - 8px); }
+[data-sisi="dalam"] .tur-ekor, [data-sisi="hp"] .tur-ekor { display: none; }
+
+/* Nomor langkah dan "jembatan" progres */
+.tur-atas, .tur-kaki { display: flex; justify-content: space-between; align-items: center; }
+.tur-atas { font-size: 14px; font-weight: 700; color: var(--biru); }
+.tur-garis { height: 6px; border-radius: 3px; background: #e5edf4; overflow: hidden; }
+.tur-garis s {
+  display: block; height: 100%;
+  background: linear-gradient(90deg, #f59e0b, #ec4899, #14b8a6, #2563eb, #7c3aed);
+  clip-path: inset(0 calc(100% - var(--maju)) 0 0);        /* terisi sesuai langkah */
+  transition: clip-path .45s;
+}
+
+/* Ilustrasi warna di langkah Simulasi dan Koreksi */
+.tur-contoh { display: flex; gap: 10px; }
+.tur-contoh:empty { display: none; }
+.tur-contoh figure { flex: 1; padding: 10px; border-radius: 10px; background: #eef4fa; text-align: center; font-size: 13px; }
+.tur-contoh i { display: inline-block; width: 30px; height: 30px; margin: 0 -3px; border-radius: 50%; }
+
+/* Tombol di dalam kartu */
+.tur-kartu button { font: 700 15px var(--font-teks); cursor: pointer; }
+.tur-atas button { border: 0; background: none; color: var(--teks); text-decoration: underline; }
+.tur-kaki button { padding: 10px 22px; border: 2px solid var(--navy); border-radius: 10px; background: #fff; color: var(--navy); }
+.tur-kaki .tur-lanjut { background: var(--navy); color: #fff; }
+
+/* ===== Versi HP: kartu menempel di bawah layar ===== */
+@media (max-width: 720px) {
+  .tur-tombol { order: 1; margin-top: 0; padding: 10px 14px; font-size: 1rem; background-color: #fff; }
+  .tur-kartu { left: 12px; right: 12px; bottom: 12px; width: auto; max-height: 55dvh; overflow-y: auto; }
+  html.tur-buka body { padding-bottom: 60vh; }             /* ruang supaya bagian bawah bisa digulir naik */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tur-sorot, .tur-kartu, .tur-garis s, .tur-tombol { transition: none; }
+  .tur-tombol--baru i { animation: none; }
+}

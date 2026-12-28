@@ -233,3 +233,28 @@ input[type="range"] { height: calc(var(--s) * 34); }
   .titik-warna li i { width: 32px; height: 32px; }
   .titik-warna li i.kecil { width: 22px; height: 22px; }
 }
+
+/* Titik warna (laptop): daftar mengisi sisa tinggi panel, dibagi jadi 3 baris sama besar */
+@media (min-width: 861px) {
+  .titik-warna { display: flex; flex-direction: column; }
+
+  /* ".titik-warna #daftar" supaya menang atas aturan #daftar di animasi.css */
+  .titik-warna #daftar {
+    flex: 1;                              /* ambil semua sisa ruang */
+    height: auto;                         /* batalkan tinggi tetap 160px */
+    min-height: 0;
+    display: grid;
+    grid-template-rows: repeat(3, 1fr);   /* 3 tempat tetap untuk 3 warna */
+  }
+}
+
+/* Titik warna (laptop): judul dan keterangan dibesarkan, ukurannya ikut tinggi layar */
+@media (min-width: 861px) {
+  .titik-warna > b { font-size: clamp(20px, 3vh, 26px); }     /* tulisan "Titik warna" */
+  .titik-warna > p { font-size: clamp(16px, 2.3vh, 20px); }   /* tulisan "Ketuk gambar..." */
+}
+
+/* Belum pilih tipe: tab Koreksi, Simulasi, dan tombol hasil dibuat redup */
+.grup input:disabled + span { opacity: .45; cursor: default; }
+.aksi-hasil :disabled { opacity: .45; cursor: default; }
+.aksi-hasil :disabled:hover { translate: none; box-shadow: none; }

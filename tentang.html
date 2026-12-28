@@ -23,13 +23,23 @@
   </header>
 
   <div class="isi">
-    <div class="tab" role="tablist" aria-label="Bagian halaman Tentang">
-      <button role="tab" id="t-cerita" aria-controls="cerita">Cerita</button>
-      <button role="tab" id="t-metode" aria-controls="metode">Metode</button>
-      <button role="tab" id="t-pengujian" aria-controls="pengujian">Pengujian</button>
-      <button role="tab" id="t-batasan" aria-controls="batasan">Batasan</button>
-      <button role="tab" id="t-tim" aria-controls="tim">Tim</button>
-      <button role="tab" id="t-versi" aria-controls="versi">Versi</button>
+    <div class="tab-wadah">
+      <!-- pil pembuka daftar bagian, hanya tampil di HP -->
+      <button class="pil-tab" type="button" aria-expanded="false">
+        <span class="pil-tab-nomor">1</span>
+        <span class="pil-tab-teks">Cerita</span>
+        <span class="pil-tab-aksi">Daftar bagian</span>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg>
+      </button>
+
+      <div class="tab" role="tablist" aria-label="Bagian halaman Tentang">
+        <button role="tab" id="t-cerita" aria-controls="cerita">Cerita</button>
+        <button role="tab" id="t-metode" aria-controls="metode">Metode</button>
+        <button role="tab" id="t-pengujian" aria-controls="pengujian">Pengujian</button>
+        <button role="tab" id="t-batasan" aria-controls="batasan">Batasan</button>
+        <button role="tab" id="t-tim" aria-controls="tim">Tim</button>
+        <button role="tab" id="t-versi" aria-controls="versi">Versi</button>
+      </div>
     </div>
 
     <!-- 1. CERITA -->
@@ -109,7 +119,7 @@
       <p class="sub">Yang bisa, yang belum bisa, dan ke mana gambarmu pergi.</p>
       <div class="dua-kolom">
         <div><h2>Yang bisa</h2><ul class="cek"><li>Mensimulasikan empat tipe buta warna</li><li>Mengoreksi warna gambar secara otomatis</li><li>Menjelaskan metode yang dipilih</li><li>Bekerja di browser tanpa akun</li></ul></div>
-        <div><h2>Yang belum bisa</h2><ul class="cek silang"><li>Mendiagnosis buta warna</li><li>Mengembalikan penglihatan warna</li><li>Menjamin hasil sama persis dengan tiap penderita</li><li>Memproses video atau kamera langsung (menyusul)</li></ul></div>
+        <div><h2>Yang belum bisa</h2><ul class="cek silang"><li>Mendiagnosis buta warna</li><li>Mengembalikan penglihatan warna</li><li>Menjamin hasil sama persis dengan tiap penderita</li><li>Memproses video langsung</li></ul></div>
       </div>
       <div class="gelap-kotak">
         <h2>Ke mana gambarmu pergi?</h2>

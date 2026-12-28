@@ -121,3 +121,23 @@ html { scroll-behavior: smooth; }
   .menu a { padding-inline: 12px; }
   .papan { grid-template-columns: 1fr; }
 }
+/* ===== Revisi: bagian fakta dibuat lebih lega ===== */
+.atas { align-items: center; }                 /* judul sejajar tengah dengan paragraf */
+.utuh { white-space: nowrap; }                 /* "abu-abu" tidak terpotong jadi dua baris */
+
+/* garis pemisah dihapus, diganti jarak kosong */
+.atas p { max-width: 34em; padding-block: 0 18px; border: 0; line-height: 1.7; }
+
+/* kalimat terakhir jadi catatan: lebih kecil, redup, ditandai garis kuning */
+.atas p:last-child {
+  padding: 2px 0 2px 16px;
+  border-left: 3px solid #f5c75a;
+  font-size: var(--fs-kecil);
+  line-height: 1.6;
+  color: #a9c1d6;
+}
+
+/* judul lebih ramping di laptop (ukuran di HP tetap diatur mobile.css) */
+@media (min-width: 721px) {
+  .atas h2 { font-size: clamp(2rem, 6vh, 3rem); line-height: 1.2; text-wrap: balance; }
+}

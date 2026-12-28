@@ -57,29 +57,63 @@ const f2 = (v, n = 2) => v.toFixed(n).replace('.', ',');
 const hex = (r, g, b) => '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
 const kotak = $('kotak'), bingkai = $('bingkai'), minis = [...document.querySelectorAll('.mini')];
 // Nama warna: 46 nama, dicocokkan dengan jarak warna Lab
+// Nama warna: tiap nama punya satu nilai RGB, dicocokkan dengan jarak warna Lab
 const NAMA = [
-  ['Putih', 248, 248, 248], ['Abu-abu muda', 215, 215, 215], ['Abu-abu', 150, 150, 150], ['Abu-abu tua', 90, 90, 90], ['Hitam', 20, 20, 20],
-  ['Krem', 250, 240, 205], ['Beige', 225, 205, 170],
-  ['Merah', 220, 30, 40], ['Merah tua', 140, 10, 20], ['Merah anggur', 151, 0, 7], ['Merah bata', 178, 60, 45],
-  ['Merah muda', 240, 150, 170], ['Merah jambu', 250, 195, 205], ['Magenta', 200, 30, 140],
-  ['Oranye', 240, 125, 20], ['Oranye tua', 200, 90, 10], ['Persik', 250, 190, 150],
-  ['Kuning', 245, 215, 30], ['Kuning tua', 200, 160, 20], ['Kuning muda', 250, 240, 160], ['Zaitun', 115, 115, 35], ['Khaki', 190, 180, 110],
-  ['Cokelat', 120, 80, 40], ['Cokelat tua', 70, 45, 25], ['Cokelat muda', 170, 125, 80],
-  ['Hijau', 40, 160, 60], ['Hijau tua', 20, 90, 40], ['Hijau daun muda', 88, 165, 86], ['Hijau limau', 170, 210, 40], ['Hijau mint', 175, 230, 205],
-  ['Tosca', 0, 170, 170], ['Tosca tua', 0, 110, 110],
-  ['Biru', 0, 114, 178], ['Biru tua', 20, 40, 110], ['Biru dongker', 15, 30, 70], ['Biru langit', 143, 203, 234], ['Biru muda', 175, 215, 240], ['Biru laut', 0, 90, 140], ['Nila', 75, 0, 130],
-  ['Ungu', 120, 60, 160], ['Ungu tua', 70, 30, 100], ['Ungu muda', 200, 180, 230], ['Violet', 140, 80, 220],
+  // netral
+  ['Putih', 248, 248, 248], ['Putih tulang', 242, 236, 222], ['Putih kebiruan', 232, 242, 250], ['Abu-abu muda', 211, 211, 211], ['Perak', 184, 184, 184],
+  ['Abu-abu', 145, 145, 145], ['Abu-abu tua', 95, 95, 95], ['Arang', 55, 58, 62], ['Hitam', 15, 15, 15],
+  // abu-abu bernuansa
+  ['Abu kebiruan muda', 182, 194, 205], ['Abu kebiruan', 122, 140, 160], ['Abu kebiruan tua', 68, 82, 100],
+  ['Abu kehijauan muda', 181, 190, 180], ['Abu kehijauan', 128, 146, 130], ['Abu kehijauan tua', 72, 88, 76],
+  ['Abu tosca muda', 180, 196, 196], ['Abu tosca tua', 50, 82, 84], ['Abu hangat', 172, 160, 148], ['Abu kecokelatan', 122, 108, 98], ['Abu keunguan', 146, 134, 160],
+  // krem
+  ['Krem', 250, 238, 200], ['Beige', 225, 205, 170], ['Pasir', 210, 180, 125], ['Khaki', 190, 180, 110],
+  // merah
+  ['Merah', 220, 30, 40], ['Merah terang', 255, 55, 45], ['Merah tua', 150, 12, 22], ['Merah gelap', 85, 12, 18], ['Merah anggur', 120, 25, 58],
+  ['Merah bata', 178, 62, 46], ['Merah koral', 245, 105, 92], ['Salmon', 248, 140, 118], ['Merah mawar', 195, 45, 90],
+  // merah muda
+  ['Merah muda', 240, 150, 170], ['Merah muda terang', 255, 80, 165], ['Merah muda kusam', 190, 128, 138], ['Merah jambu', 250, 195, 205], ['Merah jambu pucat', 252, 228, 230],
+  ['Magenta', 200, 30, 140], ['Magenta terang', 245, 30, 220],
+  // oranye
+  ['Oranye', 240, 125, 20], ['Oranye terang', 255, 165, 40], ['Oranye tua', 200, 88, 10], ['Persik', 250, 190, 150], ['Aprikot', 245, 165, 100],
+  ['Terakota', 198, 100, 72], ['Cokelat karat', 165, 72, 25],
+  // kuning
+  ['Kuning', 245, 215, 30], ['Kuning cerah', 255, 248, 40], ['Kuning muda', 250, 238, 150], ['Kuning pucat', 253, 250, 210], ['Kuning emas', 228, 172, 25],
+  ['Kuning mustard', 188, 152, 35], ['Kuning kehijauan', 215, 225, 70],
+  // cokelat
+  ['Cokelat', 122, 80, 42], ['Cokelat muda', 170, 125, 80], ['Cokelat susu', 192, 158, 128], ['Cokelat tua', 75, 48, 28], ['Cokelat gelap', 40, 28, 22],
+  ['Cokelat kemerahan', 125, 62, 50], ['Cokelat kusam', 105, 88, 68], ['Perunggu', 165, 118, 45],
+  // zaitun
+  ['Zaitun', 122, 118, 32], ['Zaitun tua', 78, 76, 28], ['Zaitun muda', 165, 162, 65], ['Zaitun kusam', 122, 132, 88], ['Hijau lumut', 92, 118, 50],
+  // hijau
+  ['Hijau', 40, 160, 60], ['Hijau terang', 45, 215, 70], ['Hijau neon', 60, 255, 30], ['Hijau tua', 25, 98, 42], ['Hijau gelap', 14, 50, 28],
+  ['Hijau daun muda', 105, 175, 78], ['Hijau muda', 148, 215, 128], ['Hijau pucat', 208, 240, 200], ['Hijau limau', 168, 212, 40], ['Hijau mint', 172, 232, 204],
+  ['Hijau sage', 150, 178, 142], ['Hijau zamrud', 0, 145, 102], ['Hijau botol', 28, 72, 55], ['Hijau laut', 62, 162, 122], ['Hijau mint terang', 40, 240, 170],
+  // tosca dan sian
+  ['Tosca', 0, 168, 165], ['Tosca muda', 110, 208, 200], ['Tosca pucat', 195, 236, 232], ['Tosca kusam', 92, 145, 145], ['Tosca tua', 0, 110, 112],
+  ['Tosca gelap', 10, 62, 68], ['Sian', 0, 222, 240], ['Sian tua', 0, 150, 185],
+  // biru
+  ['Biru', 0, 114, 185], ['Biru terang', 35, 145, 255], ['Biru murni', 20, 20, 240], ['Biru royal', 62, 100, 215], ['Biru kobalt', 0, 72, 172],
+  ['Biru tua', 22, 42, 115], ['Biru dongker', 18, 32, 72], ['Biru kehitaman', 12, 18, 38], ['Biru laut', 0, 88, 132], ['Biru baja', 72, 130, 178],
+  ['Biru kusam', 98, 126, 168], ['Biru gelap kusam', 45, 60, 95], ['Biru langit', 140, 202, 238], ['Biru muda', 172, 214, 242], ['Biru pucat', 214, 232, 250],
+  ['Biru lavender', 155, 170, 232], ['Biru keunguan', 92, 82, 198],
+  // ungu
+  ['Ungu', 125, 55, 160], ['Ungu terang', 175, 45, 230], ['Ungu tua', 72, 28, 102], ['Ungu gelap', 42, 18, 55], ['Ungu muda', 198, 175, 232],
+  ['Ungu pucat', 230, 220, 248], ['Violet', 142, 88, 225], ['Nila', 72, 10, 140], ['Ungu anggrek', 202, 108, 205], ['Ungu plum', 135, 55, 115],
+  ['Ungu kusam', 118, 98, 130], ['Ungu kemerahan muda', 178, 135, 165],
 ];
 const LAB_NAMA = NAMA.map(n => lab(new Uint8ClampedArray(n.slice(1)), 0));   // dihitung sekali
+const BATAS_MIRIP = 15;   // jarak di atas ini: nama hanya mendekati, jadi diberi kata "Mirip"
 const namaWarna = (r, g, b) => {
   const l = lab(new Uint8ClampedArray([r, g, b]), 0);
   let t = 0;
   LAB_NAMA.forEach((c, i) => { if (dE(l, c) < dE(l, LAB_NAMA[t])) t = i; });   // ambil nama paling dekat
-  return NAMA[t][0];
+  const nama = NAMA[t][0];
+  return dE(l, LAB_NAMA[t]) > BATAS_MIRIP ? `Mirip ${nama.toLowerCase()}` : nama;
 };
 
 let asli = null, kecil = null, dasar = null, kor = null, hasil = {}, awal = null, terbaik = 'kontras';
-let tipe = 'deuteranopia', sev = 1, tampil = 'koreksi', sumber = 'asli', titik = [];
+let tipe = null, sev = 1, tampil = 'asli', sumber = 'asli', titik = [];   // null = belum pilih tipe
 
 function potong(bitmap, w, h) {                // potong gambar mengisi kotak w x h
   const c = document.createElement('canvas'); c.width = w; c.height = h;
@@ -112,11 +146,18 @@ async function muat(file) {
   bingkai.hidden = false; $('kosong').hidden = true;
   $('pengaturan').disabled = false; minis.forEach(m => m.disabled = false);
   kotak.hidden = true; $('dipakai').hidden = false; $('nama-berkas').textContent = file.name;
-  titik = []; ubah();
+  titik = []; pilihanAwal(); ubah();
   requestAnimationFrame(() => { const r = bingkai.getBoundingClientRect(); posisi(r.width / 2, r.height / 2); });
 }
 
 function render() {
+  if (!tipe) {                                  // belum pilih tipe: tampilkan gambar asli saja
+    kor = null; dasar = asli;
+    taruh($('c-dasar'), dasar);
+    minis.forEach(m => taruh(m.querySelector('canvas'), simulasi(kecil, m.dataset.tipe, sev)));
+    daftarTitik(); kosongkanHasil();
+    return;
+  }
   awal = ukur(sampel, tipe, sev);
   for (const m in METODE) hasil[m] = ukur(koreksi(sampel, tipe, sev, m), tipe, sev);
   terbaik = Object.keys(METODE).reduce((a, b) => hasil[b].skor > hasil[a].skor ? b : a);
@@ -145,12 +186,29 @@ function isiHasil() {
   $('d-kon').innerHTML = `${f2(awal.kon)} → ${f2(hasil[terbaik].kon)}`;
 }
 
+// Setiap gambar baru: kembali ke tab Asli dan belum ada tipe yang dipilih
+function pilihanAwal() {
+  document.querySelectorAll('input[name="tipe"]').forEach(r => r.checked = false);
+  document.querySelector('input[name="tampil"][value="asli"]').checked = true;
+  $('detail').hidden = true;
+  window.dispatchEvent(new Event('resize'));    // supaya sorotan biru di tab ikut pindah
+}
+function kosongkanHasil() {
+  $('h-metode').textContent = '–';
+  $('h-desc').textContent = 'Pilih tipe buta warna untuk melihat metode terbaiknya.';
+  $('baris-skor').innerHTML = ''; $('h-kontras').textContent = '';
+}
+
 function ubah() {
-  tipe = nilai('tipe'); sev = $('parah').value / 100; tampil = nilai('tampil'); sumber = nilai('sumber');
+  tipe = document.querySelector('input[name="tipe"]:checked')?.value ?? null;   // boleh kosong
+  sev = $('parah').value / 100; tampil = nilai('tampil'); sumber = nilai('sumber');
   $('parah-nilai').textContent = `${$('parah').value}%`;
   $('kanvas-besar').dataset.mode = nilai('mode'); $('kanvas-besar').dataset.tampil = tampil;
   $('g-mode').disabled = tampil === 'asli';      // lensa/pembatas untuk Koreksi dan Simulasi
   $('g-sumber').hidden = tampil !== 'simulasi';  // pilihan "Dari" hanya di Simulasi
+  // Koreksi, Simulasi, dan tombol hasil baru bisa dipakai setelah tipe dipilih
+  document.querySelectorAll('input[name="tampil"]:not([value="asli"])').forEach(r => r.disabled = !tipe);
+  ['unduh', 'banding', 'lihat'].forEach(id => $(id).disabled = !tipe);
   tulisLabel();
   minis.forEach(m => m.setAttribute('aria-pressed', m.dataset.tipe === tipe));
   gambarUlang();
@@ -169,7 +227,7 @@ function tulisLabel() {
   $('c-atas').setAttribute('aria-label', `Gambar ${kanan.toLowerCase()}`);
   // arti lingkaran kecil di panel Titik warna
   const kecilnya = tampil === 'koreksi' ? 'hasil koreksi' : dariKoreksi ? 'hasil koreksi dilihat penderita' : 'dilihat penderita';
-  $('ket-titik').textContent = `Ketuk gambar. Lingkaran besar = warna asli, lingkaran kecil = ${kecilnya}.`;
+  $('ket-titik').textContent = tipe ? `Ketuk gambar. Lingkaran besar = warna asli, lingkaran kecil = ${kecilnya}.` : 'Ketuk gambar. Lingkaran besar = warna asli.';
 }
 minis.forEach(m => m.addEventListener('click', () => { document.querySelector(`input[name="tipe"][value="${m.dataset.tipe}"]`).checked = true; ubah(); }));
 
@@ -191,11 +249,15 @@ bingkai.addEventListener('click', e => {
 });
 function daftarTitik() {
   $('daftar').innerHTML = titik.map(([r, g, b]) => {
-    const px = new ImageData(new Uint8ClampedArray([r, g, b, 255]), 1, 1);
-    // warna lingkaran kecil = warna yang sama di sisi kanan gambar
-    const s = (tampil === 'koreksi' ? koreksi(px, tipe, sev, terbaik)
-      : simulasi(tampil === 'simulasi' && sumber === 'koreksi' ? koreksi(px, tipe, sev, terbaik) : px, tipe, sev)).data;
-    return `<li><i style="background:rgb(${r} ${g} ${b})"></i><div><b>${namaWarna(r, g, b)}</b><small>${hex(r, g, b)}</small></div><i class="kecil" style="background:rgb(${s[0]} ${s[1]} ${s[2]})"></i></li>`;
+    let bulatKecil = '';                        // lingkaran kecil baru ada kalau tipe sudah dipilih
+    if (tipe) {
+      const px = new ImageData(new Uint8ClampedArray([r, g, b, 255]), 1, 1);
+      // warna lingkaran kecil = warna yang sama di sisi kanan gambar
+      const s = (tampil === 'koreksi' ? koreksi(px, tipe, sev, terbaik)
+        : simulasi(tampil === 'simulasi' && sumber === 'koreksi' ? koreksi(px, tipe, sev, terbaik) : px, tipe, sev)).data;
+      bulatKecil = `<i class="kecil" style="background:rgb(${s[0]} ${s[1]} ${s[2]})"></i>`;
+    }
+    return `<li><i style="background:rgb(${r} ${g} ${b})"></i><div><b>${namaWarna(r, g, b)}</b><small>${hex(r, g, b)}</small></div>${bulatKecil}</li>`;
   }).join('');
 }
 
@@ -211,8 +273,33 @@ $('banding').addEventListener('click', () => {   // sebelum dan sesudah: Koreksi
   document.querySelector('input[name="mode"][value="pembatas"]').checked = true; ubah();
 });
 const detail = $('detail');
-$('lihat').addEventListener('click', () => { if (!asli) return; detail.hidden = false; $('tutup').focus(); });
-const tutup = () => { detail.hidden = true; $('lihat').focus(); };
+
+$('lihat').addEventListener('click', () => {
+  if (!asli) return;
+  detail.closest('.kolom').classList.add('tanpa-ulang'); // kotak lain tidak mengulang animasinya
+  detail.hidden = false;
+  $('tutup').focus({ preventScroll: true });
+});
+
+let menutup = false;                       // cegah klik ganda saat sedang menutup
+async function tutup() {
+  if (detail.hidden || menutup) return;
+  menutup = true;
+
+  // Hanya panel detail yang bergerak: turun sambil memudar
+  const tenang = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const turun = detail.animate(
+    [{ translate: '0 0', opacity: 1 }, { translate: '0 100%', opacity: 0 }],
+    { duration: tenang ? 0 : 380, easing: 'cubic-bezier(.5, 0, .75, 0)', fill: 'forwards' }
+  );
+  await turun.finished;                    // tunggu sampai turun, baru disembunyikan
+
+  detail.hidden = true;
+  turun.cancel();                          // bersihkan, supaya saat dibuka lagi posisinya normal
+  menutup = false;
+  $('lihat').focus({ preventScroll: true }); // fokus kembali tanpa menggeser halaman
+}
+
 $('tutup').addEventListener('click', tutup);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !detail.hidden) tutup(); });
 
@@ -223,3 +310,18 @@ kotak.addEventListener('dragover', () => kotak.classList.add('kotak--tarik'));
 kotak.addEventListener('dragleave', e => { if (!kotak.contains(e.relatedTarget)) kotak.classList.remove('kotak--tarik'); });
 kotak.addEventListener('drop', e => { kotak.classList.remove('kotak--tarik'); muat(e.dataTransfer.files[0]); });
 ubah();
+
+// Dipakai tutorial: kembalikan Studio ke keadaan belum ada gambar
+document.addEventListener('tur:kosongkan', () => {
+  asli = kecil = dasar = kor = awal = null; titik = []; hasil = {};
+  bingkai.hidden = true; $('kosong').hidden = false;
+  $('pengaturan').disabled = true;
+  minis.forEach(m => {                            // bersihkan miniatur
+    m.disabled = true;
+    const c = m.querySelector('canvas');
+    c.getContext('2d').clearRect(0, 0, c.width, c.height);
+  });
+  pesan('Tarik atau klik di sini', 'PNG, JPG, WebP, maks. 10 MB', false);
+  pilihanAwal(); ubah(); daftarTitik(); kosongkanHasil();
+  $('h-desc').textContent = 'Unggah gambar untuk melihat metode terbaiknya.';
+});

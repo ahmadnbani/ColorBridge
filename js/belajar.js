@@ -3,14 +3,26 @@ const $ = id => document.getElementById(id);
 
 // ===== Kerangka: pindah bab =====
 const tombol = [...document.querySelectorAll('.bab')];
+const daftar = document.querySelector('.daftar'), pil = document.querySelector('.pil-bab');
+function aturDaftar(terbuka) {                  // buka/tutup daftar bab (HP)
+  daftar.classList.toggle('terbuka', terbuka);
+  pil.setAttribute('aria-expanded', terbuka);
+}
 function buka(n) {
   document.querySelectorAll('[data-bab]').forEach(s => s.hidden = +s.dataset.bab !== n);
   tombol.forEach((b, i) => i + 1 === n ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'));
   $('prog-teks').textContent = `Bab ${n} dari 5`;
   $('prog').style.width = `${n * 20}%`;
+  $('pil-nomor').textContent = n;               // isi pil ikut bab yang aktif
+  $('pil-teks').textContent = `Bab ${n} dari 5`;
+  aturDaftar(false);                            // daftar menutup setelah bab dipilih
   history.replaceState(null, '', `#bab-${n}`);
 }
 tombol.forEach(b => b.addEventListener('click', () => buka(+b.dataset.ke)));
+pil.addEventListener('click', () => aturDaftar(!daftar.classList.contains('terbuka')));
+// ketuk di luar daftar atau tekan Escape = tutup
+document.addEventListener('click', e => { if (!daftar.contains(e.target)) aturDaftar(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && daftar.classList.contains('terbuka')) { aturDaftar(false); pil.focus(); } });
 
 // ===== Warna: matriks simulasi Machado dkk. (2009) untuk linear RGB =====
 const MAT = {
@@ -41,20 +53,47 @@ for (const k in PUNCAK) {
 const STOP = [['#5b2a9e', 0], ['#2b3ebf', 15], ['#0a8fd6', 30], ['#12a56b', 45], ['#b7c61a', 60], ['#f2b100', 72], ['#e8561b', 86], ['#b3141f', 100]];
 const gradasi = fn => `linear-gradient(90deg, ${STOP.map(([c, p]) => `${fn(c)} ${p}%`).join(', ')})`;
 $('spek-asli').style.background = gradasi(c => c);
-let mati = null;
+const mati = new Set();                       // sel yang sedang dimatikan, boleh lebih dari satu
 const NAMA = { L: 'merah', M: 'hijau', S: 'biru' };
+
+// Pilih cara menghitung warna sesuai sel yang mati
+function kondisi() {
+  const daftar = [...'LMS'].filter(k => mati.has(k));
+  const sisa = [...'LMS'].find(k => !mati.has(k));
+  if (daftar.length === 0) return { ubah: c => c,
+    label: 'Yang kamu lihat dengan tiga sel lengkap (ketuk sel di atas untuk mematikannya)' };
+  if (daftar.length === 1) {
+    const tipe = { L: 'protanopia', M: 'deuteranopia', S: 'tritanopia' }[daftar[0]];
+    return { ubah: c => simulasi(c, MAT[daftar[0]]), label: `Yang kamu lihat tanpa sel ${daftar[0]} (${tipe})` };
+  }
+  // dua sel mati: otak tidak punya pembanding, jadi yang terbaca hanya terang-gelap menurut sel yang tersisa
+  if (daftar.length === 2) return { ubah: c => simulasi(c, [...HPE[sisa], ...HPE[sisa], ...HPE[sisa]]),
+    label: `Tanpa sel ${daftar.join(' dan ')} (monokromasi sel ${sisa}): warna hilang, tinggal terang-gelap` };
+  return { ubah: c => simulasi(c, GRIS), label: 'Tanpa ketiga sel (akromatopsia): dunia tampak abu-abu' };
+}
+
 function gambar1() {
-  for (const k of 'LMS') { $('k-' + k).classList.toggle('mati', mati === k); $('p-' + k).classList.toggle('mati-p', mati === k); }
+  for (const k of 'LMS') {
+    $('k-' + k).classList.toggle('mati', mati.has(k));
+    $('p-' + k).classList.toggle('mati-p', mati.has(k));
+  }
   document.querySelectorAll('.chip').forEach(c => {
-    const k = c.dataset.sel, off = mati === k;
+    const k = c.dataset.sel, off = mati.has(k);
     c.setAttribute('aria-pressed', off);
     c.querySelector('.chip-teks').textContent = off ? `Sel ${k} tidak berfungsi` : `Sel ${k} (${NAMA[k]})`;
   });
-  $('spek-lihat').style.background = gradasi(mati ? c => simulasi(c, MAT[mati]) : c => c);
-  $('label-lihat').textContent = mati ? `Yang kamu lihat tanpa sel ${mati}` : 'Yang kamu lihat dengan tiga sel lengkap';
+  const { ubah, label } = kondisi();
+  $('spek-lihat').style.background = gradasi(ubah);
+  $('label-lihat').textContent = label;
 }
-document.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => { mati = mati === c.dataset.sel ? null : c.dataset.sel; gambar1(); }));
-gambar1();
+
+// klik = matikan, klik lagi = hidupkan
+document.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => {
+  const k = c.dataset.sel;
+  mati.has(k) ? mati.delete(k) : mati.add(k);
+  gambar1();
+}));
+queueMicrotask(gambar1);                      // ditunda sekejap karena HPE baru dibuat di bagian bawah file
 
 // ===== Filter SVG: mengubah warna peta langsung di browser =====
 const TIPE = {

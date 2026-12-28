@@ -1,18 +1,27 @@
 /* mobile-belajar.css - Belajar versi HP (<= 720px). Header dan menu bawah ikut mobile.css */
+.pil-bab { display: none; }   /* pil disembunyikan di laptop */
 @media (max-width: 720px) {
   .navbar { position: relative; z-index: 20; }
   .belajar-halaman .awal { height: auto; }
   .belajar { display: flex; flex-direction: column; gap: 16px; width: calc(100% - 32px); margin: 16px auto 0; padding-bottom: 96px; }
 
-  /* ---------- Daftar bab jadi angka 1-5 (penanda progres) ---------- */
-  .daftar { align-self: stretch; gap: 10px; padding: 14px; border-radius: 24px; }
-  .daftar > div:first-child { display: flex; align-items: baseline; gap: 10px; }
-  .judul-daftar { font-size: 1.25rem; }
-  .daftar p, .progres { font-size: .8125rem; }
-  .daftar ol { grid-template-columns: repeat(5, 1fr); gap: 6px; }
-  .bab { justify-content: center; height: 44px; padding: 0; gap: 0; font-size: 0; border-radius: 999px; background: #eaf3fa; } /* nama bab disembunyikan, tetap terbaca screen reader */
-  .bab i { background: none; font-size: 1rem; font-weight: 700; }
-  .bab[aria-current] i { background: none; color: #fff; }
+    /* ---------- Daftar bab: satu pil, nama bab muncul sebagai menu ---------- */
+  .daftar { position: relative; z-index: 15; align-self: stretch; display: block; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+  .daftar > div:first-child, .daftar .progres { display: none; }   /* judul dan garis progres lama */
+
+  .pil-bab { display: flex; align-items: center; gap: 12px; width: 100%; padding: 6px 18px 6px 6px; border: 0; border-radius: 999px;
+    background: #fff; box-shadow: var(--bayang); font: 700 .9375rem var(--font-teks); color: var(--navy); text-align: left; cursor: pointer; }
+  .pil-nomor { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--navy); color: #fff; font-size: 1.0625rem; }
+  .pil-teks { flex: 1; }                                           /* dorong "Daftar bab" ke kanan */
+  .pil-aksi { color: var(--biru); font-size: .875rem; }
+  .pil-bab svg { flex: none; width: 16px; height: 16px; fill: none; stroke: var(--biru); stroke-width: 2.5; stroke-linecap: round; transition: rotate .25s; }
+  .daftar.terbuka .pil-bab svg { rotate: 180deg; }                 /* panah membalik saat terbuka */
+
+  .daftar ol { display: none; position: absolute; top: calc(100% + 8px); left: 0; right: 0; grid-template-columns: minmax(0, 1fr); gap: 4px;
+    padding: 8px; border-radius: 28px; background: #fff; box-shadow: var(--bayang); }   /* menu melayang di atas isi */
+  .daftar.terbuka ol { display: grid; }
+  .daftar .bab { min-height: 48px; padding: 8px 10px; gap: 12px; font-size: .9375rem; border-radius: 999px; }
+  .daftar .bab i { font-size: .875rem; }
 
   /* ---------- Judul bab ---------- */
   .isi, .isi.baru { display: flex; flex-direction: column; gap: 14px; }
@@ -93,4 +102,44 @@
   .catatan-diag, .ajakan-kecil { padding: 22px; font-size: .9375rem; }
   .tanya button { padding: 14px 16px; font-size: .9375rem; }
   .tanya p { padding: 0 16px 14px; font-size: .9375rem; }
+
+  .rol { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; }
+  .rol .tahap { position: relative; display: grid; place-items: center; min-height: 44px; } /* area sentuh tetap lega */
+  .rol .gambar { display: none; }                  /* gambar kecil disembunyikan */
+  .rol .nama-tahap { font-size: 0; gap: 0; }       /* nama disembunyikan, tinggal angka */
+
+  /* bulatan: awalnya putih bergaris biru */
+  .rol .nama-tahap i {
+    position: relative; z-index: 1;                /* di atas garis */
+    width: 28px; height: 28px;
+    border: 2px solid var(--biru); background: #fff; color: var(--navy);
+    font-size: .8125rem;
+    transition: background-color .3s, color .3s, border-color .3s, scale .3s;
+  }
+
+  /* garis dari tiap bulatan ke bulatan berikutnya */
+  .rol .tahap:not(:last-child)::after {
+    content: ''; position: absolute; top: calc(50% - 1px); left: 50%; width: 100%; height: 2px;
+    background: linear-gradient(var(--navy), var(--navy)) left / 0% 100% no-repeat #7fb4d6;
+    transition: background-size .35s;              /* garis terisi pelan */
+  }
+
+  /* garis yang sudah dilewati ikut terisi */
+  .rol .tahap:has(~ .tahap[aria-pressed="true"])::after { background-size: 100% 100%; }
+
+  /* tahap sekarang dan sebelumnya jadi biru tua; mundur = otomatis putih lagi */
+  .rol .tahap:is([aria-pressed="true"], :has(~ .tahap[aria-pressed="true"])) i {
+    border-color: var(--navy); background: var(--navy); color: #fff;
+  }
+  .rol .tahap[aria-pressed="true"] i { scale: 1.3; }  /* tahap aktif sedikit lebih besar */
+
+  .nav-tahap { flex-wrap: nowrap; gap: 8px; }    /* dilarang turun baris */
+  .nav-tahap > * {
+    flex: 1;                                     /* dua tombol berbagi lebar sama rata */
+    display: flex; justify-content: center; align-items: center;
+    min-height: 44px;                            /* tetap enak dipencet jari */
+    padding: 8px 6px;
+    font-size: clamp(13px, 3.8vw, 15px);         /* huruf ikut lebar layar */
+    white-space: nowrap;                         /* teks tombol tetap satu baris */
+  }
 }

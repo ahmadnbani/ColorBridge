@@ -66,16 +66,33 @@ salin.addEventListener('click', async () => {
 });
 
 // ===== PAS SATU LAYAR =====
-// Kalau isi tab lebih tinggi dari sisa layar, seluruh isinya diperkecil sedikit
+// Semua tab memakai SATU skala yang sama (mengikuti tab paling tinggi),
+// jadi ukuran menu tab dan huruf tidak berubah saat pindah tab
 const isi = document.querySelector('.isi');
+const panel = [...document.querySelectorAll('.panel')];
+
+// Tinggi sebuah panel. Panel tersembunyi ditampilkan sekejap tanpa terlihat, lalu disembunyikan lagi
+function tinggiPanel(p) {
+  if (!p.hidden) return p.offsetHeight;
+  p.style.cssText = `position:absolute; visibility:hidden; width:${isi.clientWidth}px`;
+  p.hidden = false;
+  const tinggi = p.offsetHeight;
+  p.hidden = true;
+  p.style.cssText = '';
+  return tinggi;
+}
 
 function pas() {
   isi.style.zoom = 1;                                        // kembali ke ukuran asli dulu
   isi.style.width = '';
   if (window.innerWidth <= 860) return;                      // HP: biarkan scroll
 
+  const aktif = panel.find(p => !p.hidden);
+  const kepala = isi.offsetHeight - aktif.offsetHeight;      // tinggi menu tab dan jarak
+  const tertinggi = kepala + Math.max(...panel.map(tinggiPanel));
+
   const tersedia = window.innerHeight - isi.getBoundingClientRect().top;   // sisa tinggi di bawah navbar
-  const skala = Math.min(1, tersedia / isi.offsetHeight);    // 1 = sudah muat
+  const skala = Math.min(1, tersedia / tertinggi);           // 1 = sudah muat
   if (skala === 1) return;
 
   isi.style.zoom = skala;
@@ -83,10 +100,9 @@ function pas() {
   isi.style.width = `${Math.min(1200, window.innerWidth - 32) / skala}px`;
 }
 
-tombolTab.forEach(t => t.addEventListener('click', pas));    // tiap ganti tab
 window.addEventListener('resize', pas);                      // ukuran jendela atau zoom berubah
 document.fonts.ready.then(pas);                              // setelah font selesai dimuat
-pas();
+pas();                                                       // tidak perlu dihitung ulang tiap ganti tab
 
 // ===== UMPAN BALIK =====
 const EMAIL = 'ahmadnbani202@gmail.com';                     // email tujuan masukan
@@ -109,3 +125,23 @@ tombolFormat.forEach(b => b.addEventListener('click', () => {
   tombolFormat.forEach(t => t.setAttribute('aria-pressed', t === b));
   document.getElementById('sitasi').textContent = FORMAT[b.dataset.format];   // tombol Salin ikut menyalin yang ini
 }));
+
+// ===== PIL DAFTAR BAGIAN (HP) =====
+const wadahTab = document.querySelector('.tab-wadah');
+const pilTab = document.querySelector('.pil-tab');
+
+function aturMenu(terbuka) {                        // buka/tutup menu
+  wadahTab.classList.toggle('terbuka', terbuka);
+  pilTab.setAttribute('aria-expanded', terbuka);
+}
+function isiPil() {                                 // pil mengikuti tab yang aktif
+  const i = tombolTab.findIndex(t => t.getAttribute('aria-selected') === 'true');
+  pilTab.querySelector('.pil-tab-nomor').textContent = i + 1;
+  pilTab.querySelector('.pil-tab-teks').textContent = tombolTab[i].textContent;
+}
+tombolTab.forEach(t => t.addEventListener('click', () => { isiPil(); aturMenu(false); }));
+pilTab.addEventListener('click', () => aturMenu(!wadahTab.classList.contains('terbuka')));
+// ketuk di luar menu atau tekan Escape = tutup
+document.addEventListener('click', e => { if (!wadahTab.contains(e.target)) aturMenu(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && wadahTab.classList.contains('terbuka')) { aturMenu(false); pilTab.focus(); } });
+isiPil();

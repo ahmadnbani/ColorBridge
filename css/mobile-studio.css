@@ -91,4 +91,7 @@
   .sumber > b { font-size: .9375rem; }    /* ukuran huruf disamakan dengan tombol lain di HP */
   .sumber label span { padding-inline: 4px; font-size: .9375rem; }
   .sisi i { font-size: .8125rem; }        /* label pembatas seukuran label lensa */
+  
+  .kolom:has(.detail:not([hidden])) .strip { display: flex; }   /* kartu tipe tetap ada */
+  .kolom:has(.detail:not([hidden])) .hasil { display: grid; }   /* kotak hasil tetap ada */
 }
