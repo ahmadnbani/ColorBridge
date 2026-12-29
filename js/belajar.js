@@ -1,4 +1,5 @@
-import { correctImageData } from './correct.js';
+import { correctImageData, alihWarna, KEKUATAN } from './correct.js';
+import { simulateImageData as simulasiGambar } from './simulate.js';
 const $ = id => document.getElementById(id);
 
 // ===== Kerangka: pindah bab =====
@@ -171,20 +172,17 @@ const TAHAP = [
     t: 'Tanpa sel M, beginilah warna itu terlihat bagi deuteranopia.',
     isi: () => pasangan(MERAH, 'Aslinya', simulasi(MERAH, MAT.M), 'Yang terlihat') },
   { n: 'Pilih terbaik', j: 'Pilih terbaik', skor: 1,
-    t: 'Tiga cara koreksi dicoba dan dinilai. Skor tertinggi yang dipakai.',
-    isi: () => batang([['Daltonisasi', 87, '#a9c4da', '0,62'], ['Geser hue', 47, '#7fa6c4', '0,34'], ['Terang-gelap', 100, '#fff', '0,71', true]]) },
-  { n: 'Hasil', j: 'Hasil', f: 'url(#f-hasil)',
-    t: 'Merahnya digelapkan, jadi lebih mudah dibedakan dari hijau.',
-    isi: () => pasangan(simulasi(MERAH, MAT.M), 'Sebelum koreksi', simulasi('#c6493f', MAT.M), 'Sesudah koreksi') },   // #c6493f = MERAH setelah terang-gelap
+    t: 'Yang tertukarnya paling sedikit disaring (selisih 0,5% dianggap sama), lalu dipilih yang paling terlihat berubah.',
+    isi: () => '<p>Menghitung…</p>' },                       // diisi hasil hitungan di bagian bawah file
+  { n: 'Hasil', j: 'Hasil', f: 'url(#f-hasil)', t: 'Menghitung…', isi: () => '' },
 ];
 
 // Isi kartu kiri, beda-beda tergantung tahap
 function pratinjau(s) {
   if (s.tiga) return `<div class="tiga">${['L', 'M', 'S'].map(c => `<figure><img src="${GAMBAR}" alt="" style="filter:url(#f-sel-${c})"><figcaption><i>${c}</i>Sel ${c}</figcaption></figure>`).join('')}</div>`;
   if (s.skor) return `<div class="banding-metode">
-      <div class="pemenang"><img src="${GAMBAR}" alt="Hasil metode terang-gelap" style="filter:url(#f-hasil)"><span>Dipilih: Terang-gelap</span></div>
-      <figure><img src="${GAMBAR}" alt="" style="filter:url(#f-dalton)"><figcaption>Daltonisasi</figcaption></figure>
-      <figure><img src="${GAMBAR}" alt="" style="filter:url(#f-hue)"><figcaption>Geser hue</figcaption></figure>
+      <div class="pemenang"><img src="${GAMBAR}" alt="Hasil cara yang dipilih" style="filter:url(#f-hasil)"><span>Dipilih: ${s.menang ?? '…'}</span></div>
+      ${(s.lain ?? []).map(([id, nama]) => `<figure><img src="${GAMBAR}" alt="" style="filter:url(#h-${id})"><figcaption>${nama}</figcaption></figure>`).join('')}
     </div>`;
   return `<div class="satu"><img src="${GAMBAR}" alt="" style="filter:${s.f}"></div>`;
 }
@@ -206,7 +204,7 @@ function bab3() {
     el.querySelector('.pratinjau').innerHTML = pratinjau(s);
     panel.innerHTML = `<small>Tahap ${i + 1}</small><h3>${s.j}</h3><p>${s.t}</p>
       <div class="telusur">
-        <strong class="${s.skor ? '' : 'bertitik'}" style="--m:${MERAH}">${s.skor ? 'Skor Penilaian Metode' : 'Penelusuran warna merah di setiap tahap'}</strong>
+        <strong class="${s.skor ? '' : 'bertitik'}" style="--m:${MERAH}">${s.judulTelusur ?? 'Penelusuran warna merah di setiap tahap'}</strong>
         ${s.isi()}
       </div>
       <div class="nav-tahap">
@@ -252,7 +250,7 @@ for (const [n, f] of Object.entries({ 2: bab2, 3: bab3, 5: bab5 })) {
 }
 buka(+(location.hash.match(/bab-(\d)/) || [0, 1])[1] || 1);
 
-// ===== Bab 3 tahap 5 & 6: gambar dari correct.js (sama dengan Studio) =====
+// ===== Bab 3 tahap 5 & 6: dihitung sungguhan, aturannya sama dengan Studio =====
 (async () => {
   const img = new Image();
   img.src = GAMBAR;
@@ -265,15 +263,89 @@ buka(+(location.hash.match(/bab-(\d)/) || [0, 1])[1] || 1);
   x.drawImage(img, 0, 0, c.width, c.height);
   const asli = x.getImageData(0, 0, c.width, c.height);
 
-  // jalankan correct.js sekali untuk tiap metode
-  const buat = metode => { x.putImageData(correctImageData(asli, 'deuteranopia', metode, 1), 0, 0); return c.toDataURL(); };
-  const hasil = { 'f-hasil': buat('kontras'), 'f-dalton': buat('daltonisasi'), 'f-hue': buat('hue') };
+  // 400 titik contoh yang tersebar tetap, jadi angkanya sama setiap halaman dibuka
+  const N = 400, sampel = new ImageData(N, 1);
+  for (let k = 0; k < N; k++) {
+    const px = Math.floor((k * .618034 % 1) * c.width), py = Math.floor((k + .5) / N * c.height);
+    const p = (py * c.width + px) * 4;
+    sampel.data.set(asli.data.subarray(p, p + 4), k * 4);
+  }
+  const keLab = d => Array.from({ length: N }, (_, k) => {
+    const [r, g, b] = [0, 1, 2].map(i => lin(d[k * 4 + i] / 255));
+    const f = t => t > .008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116;
+    const X = f((.4124 * r + .3576 * g + .1805 * b) / .95047), Y = f(.2126 * r + .7152 * g + .0722 * b), Z = f((.0193 * r + .1192 * g + .9505 * b) / 1.08883);
+    return [116 * Y - 16, 500 * (X - Y), 200 * (Y - Z)];
+  });
+  const dE = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 
-  // hanya gambar yang pakai filter tiruan yang diganti, gambar tahap 1-4 tidak disentuh
+  // pasangan titik yang jelas berbeda bagi mata normal
+  const labA = keLab(sampel.data), titik = [];
+  for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) if (dE(labA[i], labA[j]) >= 25) titik.push([i, j]);
+  const lihat = data => {                                    // jarak tiap pasangan di mata deuteranopia
+    const l = keLab(simulasiGambar(data, 'deuteranopia', 1).data);
+    return titik.map(([i, j]) => dE(l[i], l[j]));
+  };
+    const nilai = data => {
+    const tukar = lihat(data).filter(d => d < 15).length / (titik.length || 1);
+    const ub = keLab(data.data).reduce((jml, l, n) => jml + dE(labA[n], l), 0) / N;   // rata-rata perubahan warna
+    return { tukar, ub };
+  };
+  const sebelum = nilai(sampel);
+  const aman = sebelum.tukar < .01;                          // di bawah 1% = tidak perlu dikoreksi
+
+  // saring yang tertukarnya paling sedikit (toleransi 0,5%), lalu ambil yang perubahannya paling tinggi
+  const pilihTerbaik = daftar => {
+    const min = Math.min(...daftar.map(h => h.tukar));
+    const batas = Math.min(min + .005, Math.max(min, sebelum.tukar));
+    return daftar.filter(h => h.tukar <= batas).reduce((a, b) => b.ub > a.ub ? b : a);
+  };
+
+  // Alih warna: cari kekuatan yang paling cocok dulu
+  const alih = pilihTerbaik(KEKUATAN.map(k => ({ ...nilai(alihWarna(sampel, 'deuteranopia', 1, k)), k })));
+  const CARA = {
+    alih: ['Alih warna', d => alihWarna(d, 'deuteranopia', 1, alih.k)],
+    daltonisasi: ['Daltonisasi', d => correctImageData(d, 'deuteranopia', 'daltonisasi', 1)],
+    hue: ['Geser hue', d => correctImageData(d, 'deuteranopia', 'hue', 1)],
+    kontras: ['Terang-gelap', d => correctImageData(d, 'deuteranopia', 'kontras', 1)],
+  };
+  const skor = Object.fromEntries(Object.entries(CARA).map(([id, [, ubah]]) => [id, id === 'alih' ? alih : nilai(ubah(sampel))]));
+  const terpilih = pilihTerbaik(Object.values(skor));
+  const juara = Object.keys(skor).find(id => skor[id] === terpilih);
+
+  // gambar hasil tiap cara
+  const keURL = data => { x.putImageData(data, 0, 0); return c.toDataURL(); };
+  const hasil = Object.fromEntries(Object.entries(CARA).map(([id, [, ubah]]) => ['h-' + id, keURL(ubah(asli))]));
+  hasil['f-hasil'] = aman ? keURL(asli) : hasil['h-' + juara];
+
+  // ---------- isi tahap 5 ----------
+  const persen = v => `${(v * 100).toFixed(1).replace('.', ',')}%`;
+  const maks = Math.max(sebelum.tukar, ...Object.values(skor).map(s => s.tukar)) || 1;
+  const baris = (nama, s, warna, pilih) => [nama, Math.max(2, s.tukar / maks * 100), warna, persen(s.tukar), pilih];
+  Object.assign(TAHAP[4], {
+    menang: aman ? 'Tidak diubah' : CARA[juara][0],
+    lain: Object.keys(CARA).filter(id => aman || id !== juara).slice(0, 3).map(id => [id, CARA[id][0]]),
+    judulTelusur: `Masih tertukar (awalnya ${persen(sebelum.tukar)})`,
+    isi: () => batang(Object.keys(CARA).map(id => baris(CARA[id][0], skor[id], id === juara ? '#fff' : '#7fa6c4', !aman && id === juara))),
+  });
+
+  // ---------- isi tahap 6 ----------
+  const satu = new ImageData(new Uint8ClampedArray([...rgb(MERAH).map(v => Math.round(v * 255)), 255]), 1, 1);
+  const baru = aman ? MERAH : '#' + [...CARA[juara][1](satu).data.slice(0, 3)].map(v => v.toString(16).padStart(2, '0')).join('');
+  Object.assign(TAHAP[5], {
+    t: aman ? 'Gambar ini sudah aman, jadi warnanya tidak diubah.'
+      : juara === 'alih' ? 'Beda merah-hijau dipindahkan ke terang-gelap dan biru-kuning, jadi lebih mudah dibedakan.'
+      : `Warnanya diubah dengan cara ${CARA[juara][0]}, jadi lebih mudah dibedakan.`,
+    isi: () => pasangan(simulasi(MERAH, MAT.M), 'Sebelum koreksi', simulasi(baru, MAT.M), 'Sesudah koreksi'),
+  });
+
+  // ganti gambar tiruan dengan hasil hitungan; gambar tahap 1-4 tidak disentuh
   const tukar = () => document.querySelectorAll('.proses img').forEach(el => {
-    const cocok = (el.getAttribute('style') || '').match(/#(f-hasil|f-dalton|f-hue)/);
+    const cocok = (el.getAttribute('style') || '').match(/#(f-hasil|h-[a-z]+)/);
     if (cocok) { el.src = hasil[cocok[1]]; el.removeAttribute('style'); }
   });
-  tukar();
   new MutationObserver(tukar).observe(document.querySelector('.proses'), { childList: true, subtree: true });
+  tukar();
+  // kalau tahap 5 atau 6 sudah terbuka, gambar ulang dengan angka yang baru
+  const aktif = document.querySelector('.tahap[aria-pressed="true"]');
+  if (aktif && +aktif.dataset.i >= 4) aktif.click();
 })();

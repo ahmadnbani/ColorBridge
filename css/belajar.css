@@ -247,3 +247,5 @@
 
 /* Panel biru Bab 3: scrollbar disembunyikan */
 .penjelasan-tahap { scrollbar-width: none; }
+
+.banding-metode { grid-template-columns: repeat(3, 1fr); }   /* empat cara: 1 pemenang + 3 pembanding */

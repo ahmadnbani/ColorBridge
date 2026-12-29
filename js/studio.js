@@ -1,6 +1,6 @@
 import { TO_LINEAR as LIN } from './colorspace.js';
 import { simulateImageData as simulasi } from './simulate.js';
-import { correctImageData } from './correct.js';
+import { correctImageData, alihWarna, KEKUATAN } from './correct.js';
 
 const MAKS_UKURAN = 10 * 1024 * 1024, MAKS_SISI = 1600, N = 400;
 const JENIS = ['image/png', 'image/jpeg', 'image/webp'];
@@ -17,13 +17,26 @@ const lum = (d, o) => .2126 * LIN[d[o]] + .7152 * LIN[d[o + 1]] + .0722 * LIN[d[
 
 // Nama dan penjelasan tiap metode (hitungannya ada di correct.js)
 const METODE = {
+  alih: ['Alih warna', 'Beda merah-hijau dipindahkan ke terang-gelap dan biru-kuning, yang masih bisa dilihat.'],
   daltonisasi: ['Daltonisasi', 'Warna yang hilang dipindahkan ke kanal yang masih terlihat, supaya perbedaannya muncul kembali.'],
   hue: ['Geser hue', 'Rona warna diputar, sehingga pasangan yang menyatu terpisah oleh rona.'],
-  kontras: ['Terang-gelap', 'Merah digelapkan, hijau diterangkan: kontras tertinggi, tampilan tetap natural.'],
+  kontras: ['Terang-gelap', 'Terang dan gelap warna diubah supaya pasangan yang menyatu terpisah.'],
 };
-const koreksi = (src, tipe, sev, metode) => correctImageData(src, tipe, metode, sev);   // urutan argumen disesuaikan
+const PENJELASAN_ALIH = {   // penjelasan khusus tipe selain merah-hijau
+  tritanopia: 'Beda biru-kuning dipindahkan ke terang-gelap dan merah-hijau, yang masih bisa dilihat.',
+  akromatopsia: 'Beda warna diubah jadi beda terang-gelap, satu-satunya yang masih terlihat.',
+};
+const BATAS_TERTUKAR = 15;    // ΔE di bawah ini dianggap sulit dibedakan penderita
+const BATAS_AMAN = .01;       // pasangan tertukar di bawah 1% = gambar tidak perlu dikoreksi
+let kekuatan = KEKUATAN[0];   // kekuatan Alih warna yang terpilih untuk gambar ini
 
-// ===== Penilaian: ΔE, kontras, ubah warna, lalu skor =====
+// 'aman' berarti warna dibiarkan apa adanya
+const koreksi = (src, tipe, sev, metode) =>
+  metode === 'aman' ? src :
+  metode === 'alih' ? alihWarna(src, tipe, sev, kekuatan) :
+  correctImageData(src, tipe, metode, sev);
+
+// ===== Penilaian: berapa pasangan warna yang masih tertukar =====
 let sampel, labA, pasangan;
 function siapkanSampel(asli) {                 // N piksel acak, lalu pasangan yang berbeda jelas bagi mata normal
   sampel = new ImageData(N, 1);
@@ -35,18 +48,28 @@ function siapkanSampel(asli) {                 // N piksel acak, lalu pasangan y
     if (i !== j && d >= 25) pasangan.push([i, j, d]);
   }
 }
-function ukur(kor, tipe, sev) {
+// kena = daftar penanda pasangan yang tertukar pada gambar asli
+function ukur(kor, tipe, sev, kena) {
   const sim = simulasi(kor, tipe, sev).data, labS = Array.from({ length: N }, (_, k) => lab(sim, k * 4));
-  let de = 0, ket = 0, kon = 0;
-  for (const [i, j, d] of pasangan) {
+  let de = 0, kon = 0, tukar = 0, pisah = 0, jumlahKena = 0;
+  const tanda = pasangan.map(([i, j], n) => {
     const ds = dE(labS[i], labS[j]), a = lum(sim, i * 4), b = lum(sim, j * 4);
-    de += ds; ket += Math.min(1, ds / d); kon += (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
-  }
+    de += ds; kon += (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+    if (ds < BATAS_TERTUKAR) tukar++;
+    if (kena?.[n]) { pisah += ds; jumlahKena++; }       // sejauh apa pasangan bermasalah kini terpisah
+    return ds < BATAS_TERTUKAR;
+  });
   const n = pasangan.length || 1;
   let ub = 0; for (let k = 0; k < N; k++) ub += dE(labA[k], lab(kor.data, k * 4));
-  const m = { de: de / n, ket: pasangan.length ? ket / n : 1, kon: pasangan.length ? kon / n : 1, ub: ub / N };
-  m.skor = .4 * m.ket + .3 * Math.min(1, Math.max(0, (m.kon - 1) / 2)) + .3 * (1 - Math.min(1, m.ub / 30));
-  return m;
+  return { de: de / n, kon: pasangan.length ? kon / n : 1, ub: ub / N, tukar: tukar / n,
+           skor: 1 - tukar / n, pisah: jumlahKena ? pisah / jumlahKena : 0, tanda };
+}
+const TOLERANSI = .005;   // selisih warna tertukar sampai 0,5% dianggap sama bagus
+// Saring yang tertukarnya paling sedikit (plus toleransi), lalu ambil yang perubahan warnanya paling tinggi
+function pilihTerbaik(daftar, tukarAsli) {
+  const min = Math.min(...daftar.map(h => h.tukar));
+  const batas = Math.min(min + TOLERANSI, Math.max(min, tukarAsli));   // jangan lebih buruk dari gambar asli
+  return daftar.filter(h => h.tukar <= batas).reduce((a, b) => b.ub > a.ub ? b : a);
 }
 
 // ===== Tampilan =====
@@ -75,7 +98,7 @@ const NAMA = [
   ['Merah muda', 240, 150, 170], ['Merah muda terang', 255, 80, 165], ['Merah muda kusam', 190, 128, 138], ['Merah jambu', 250, 195, 205], ['Merah jambu pucat', 252, 228, 230],
   ['Magenta', 200, 30, 140], ['Magenta terang', 245, 30, 220],
   // oranye
-  ['Oranye', 240, 125, 20], ['Oranye terang', 255, 165, 40], ['Oranye tua', 200, 88, 10], ['Persik', 250, 190, 150], ['Aprikot', 245, 165, 100],
+  ['Oranye', 240, 125, 20], ['Oranye terang', 255, 165, 40], ['Oranye tua', 200, 88, 10], ['Persik', 250, 190, 150], ['Oranye muda', 245, 165, 100],
   ['Terakota', 198, 100, 72], ['Cokelat karat', 165, 72, 25],
   // kuning
   ['Kuning', 245, 215, 30], ['Kuning cerah', 255, 248, 40], ['Kuning muda', 250, 238, 150], ['Kuning pucat', 253, 250, 210], ['Kuning emas', 228, 172, 25],
@@ -159,8 +182,14 @@ function render() {
     return;
   }
   awal = ukur(sampel, tipe, sev);
-  for (const m in METODE) hasil[m] = ukur(koreksi(sampel, tipe, sev, m), tipe, sev);
-  terbaik = Object.keys(METODE).reduce((a, b) => hasil[b].skor > hasil[a].skor ? b : a);
+  const nilaiMetode = m => ukur(koreksi(sampel, tipe, sev, m), tipe, sev, awal.tanda);
+  // coba semua kekuatan Alih warna, ambil yang terbaik menurut aturan yang sama
+  const alih = pilihTerbaik(KEKUATAN.map(k => { kekuatan = k; return { ...nilaiMetode('alih'), k }; }), awal.tukar);
+  kekuatan = alih.k;
+  hasil = { alih };
+  for (const m of ['daltonisasi', 'hue', 'kontras']) hasil[m] = nilaiMetode(m);
+  const juara = pilihTerbaik(Object.values(hasil), awal.tukar);
+  terbaik = awal.tukar < BATAS_AMAN ? 'aman' : Object.keys(hasil).find(m => hasil[m] === juara);
   kor = koreksi(asli, tipe, sev, terbaik);     // koreksi penuh hanya untuk metode terpilih
   // Lapisan bawah = sisi kiri pembatas. Selalu gambar asli, kecuali Simulasi "Dari: Hasil koreksi"
   dasar = tampil === 'simulasi' && sumber === 'koreksi' ? kor : asli;
@@ -174,16 +203,23 @@ function render() {
 let menunggu = false;
 const gambarUlang = () => { if (menunggu || !asli) return; menunggu = true; requestAnimationFrame(() => { menunggu = false; render(); }); };
 
-function deskripsi() { return terbaik === 'kontras' && tipe === 'tritanopia' ? 'Biru diterangkan, kuning digelapkan: kontras naik, tampilan tetap natural.' : METODE[terbaik][1]; }
+const persen = v => `${f2(v * 100, 1)}%`;
 function isiHasil() {
-  const maks = hasil[terbaik].skor || 1, ubahKata = hasil[terbaik].kon >= awal.kon ? 'naik' : 'turun';
-  $('h-metode').textContent = METODE[terbaik][0]; $('h-desc').textContent = deskripsi();
-  $('baris-skor').innerHTML = Object.keys(METODE).map(m => `<div>${m === terbaik ? '<b>' : '<span>'}${METODE[m][0]}${m === terbaik ? '</b>' : '</span>'}<s style="--n:${Math.max(4, hasil[m].skor / maks * 100)}%"></s><b>${f2(hasil[m].skor)}</b></div>`).join('');
-  $('h-kontras').textContent = `Kontras ${f2(awal.kon)} ${ubahKata} jadi ${f2(hasil[terbaik].kon)}`;
-  $('d-judul').textContent = `Mengapa ${METODE[terbaik][0]} dipilih?`;
-  $('d-tabel').innerHTML = Object.keys(METODE).map(m => `<tr${m === terbaik ? ' class="pilih"' : ''}><td>${METODE[m][0]}</td><td>${f2(hasil[m].de, 1)}</td><td>${f2(hasil[m].kon)}</td><td>${f2(hasil[m].ub, 1)}</td><td>${f2(hasil[m].skor)}</td></tr>`).join('');
-  $('d-de').innerHTML = `${f2(awal.de, 1)} → ${f2(hasil[terbaik].de, 1)}`;
-  $('d-kon').innerHTML = `${f2(awal.kon)} → ${f2(hasil[terbaik].kon)}`;
+  const aman = terbaik === 'aman', pakai = aman ? awal : hasil[terbaik];
+  const maks = Math.max(...Object.keys(METODE).map(m => hasil[m].skor)) || 1;
+  $('h-metode').textContent = aman ? 'Sudah aman' : METODE[terbaik][0];
+  $('h-desc').textContent = aman
+    ? 'Gambar ini sudah aman: hampir tidak ada warna yang tertukar, jadi warnanya tidak diubah.'
+    : terbaik === 'alih' ? PENJELASAN_ALIH[tipe] ?? METODE.alih[1] : METODE[terbaik][1];
+  $('baris-skor').innerHTML = Object.keys(METODE).map(m => {
+    const tag = m === terbaik ? 'b' : 'span';
+    return `<div><${tag}>${METODE[m][0]}</${tag}><s style="--n:${Math.max(4, hasil[m].skor / maks * 100)}%"></s><b>${f2(hasil[m].skor)}</b></div>`;
+  }).join('');
+  $('h-kontras').textContent = `Tertukar ${persen(awal.tukar)} → ${persen(pakai.tukar)}`;
+  $('d-judul').textContent = aman ? 'Mengapa tidak dikoreksi?' : `Mengapa ${METODE[terbaik][0]} dipilih?`;
+  $('d-tabel').innerHTML = Object.keys(METODE).map(m => `<tr${m === terbaik ? ' class="pilih"' : ''}><td>${METODE[m][0]}</td><td>${f2(hasil[m].de, 1)}</td><td>${f2(hasil[m].kon)}</td><td>${f2(hasil[m].ub, 1)}</td><td>${persen(hasil[m].tukar)}</td></tr>`).join('');
+  $('d-de').innerHTML = `${persen(awal.tukar)} → ${persen(pakai.tukar)}`;
+  $('d-kon').innerHTML = `${f2(awal.kon)} → ${f2(pakai.kon)}`;
 }
 
 // Setiap gambar baru: kembali ke tab Asli dan belum ada tipe yang dipilih
