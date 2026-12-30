@@ -28,6 +28,3 @@ export function toIndex(v) {
   v = v < 0 ? 0 : v > 1 ? 1 : v;
   return (v * ENC + 0.5) | 0;   // "| 0" = bulatkan ke bawah jadi bilangan bulat
 }
-
-// TODO (peran logika warna): tambahkan konversi RGB <-> XYZ <-> CIELAB di sini.
-// Nanti dipakai oleh metrics.js (hitung deltaE) dan correct.js (hue shift, terang-gelap).

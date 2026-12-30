@@ -189,7 +189,7 @@ function render() {
   hasil = { alih };
   for (const m of ['daltonisasi', 'hue', 'kontras']) hasil[m] = nilaiMetode(m);
   const juara = pilihTerbaik(Object.values(hasil), awal.tukar);
-  terbaik = awal.tukar < BATAS_AMAN ? 'aman' : Object.keys(hasil).find(m => hasil[m] === juara);
+  terbaik = awal.tukar < BATAS_AMAN || juara.tukar >= awal.tukar ? 'aman' : Object.keys(hasil).find(m => hasil[m] === juara);
   kor = koreksi(asli, tipe, sev, terbaik);     // koreksi penuh hanya untuk metode terpilih
   // Lapisan bawah = sisi kiri pembatas. Selalu gambar asli, kecuali Simulasi "Dari: Hasil koreksi"
   dasar = tampil === 'simulasi' && sumber === 'koreksi' ? kor : asli;
@@ -207,9 +207,9 @@ const persen = v => `${f2(v * 100, 1)}%`;
 function isiHasil() {
   const aman = terbaik === 'aman', pakai = aman ? awal : hasil[terbaik];
   const maks = Math.max(...Object.keys(METODE).map(m => hasil[m].skor)) || 1;
-  $('h-metode').textContent = aman ? 'Sudah aman' : METODE[terbaik][0];
+  $('h-metode').textContent = aman ? (awal.tukar < BATAS_AMAN ? 'Sudah aman' : 'Tidak diubah') : METODE[terbaik][0];
   $('h-desc').textContent = aman
-    ? 'Gambar ini sudah aman: hampir tidak ada warna yang tertukar, jadi warnanya tidak diubah.'
+    ? (awal.tukar < BATAS_AMAN ? 'Gambar ini sudah aman: hampir tidak ada warna yang tertukar, jadi warnanya tidak diubah.' : 'Belum ada cara yang membuat warnanya lebih mudah dibedakan, jadi gambar tidak diubah.')
     : terbaik === 'alih' ? PENJELASAN_ALIH[tipe] ?? METODE.alih[1] : METODE[terbaik][1];
   $('baris-skor').innerHTML = Object.keys(METODE).map(m => {
     const tag = m === terbaik ? 'b' : 'span';

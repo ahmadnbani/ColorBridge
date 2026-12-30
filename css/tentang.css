@@ -178,3 +178,67 @@ mark { margin-left: 8px; padding: 3px 12px; border-radius: 999px; background: #e
 
 /* Tim: ruang nama dikunci pas 2 baris, jadi semua "Peran" sejajar */
 .anggota b { line-height: 1.5; min-height: 3em; }
+
+/* ===== Tab Metode dirapetin supaya muat di layar tanpa dikecilkan ===== */
+@media (min-width: 861px) {
+  #metode h1 { margin-block: 0 4px; }
+  #metode .sub { margin-block: 0; }
+  #metode .proses { margin: 10px 0; }
+  #metode .proses li { line-height: 1.35; }
+  #metode .proses li::before { margin-bottom: 4px; }
+  #metode th, #metode td { padding-block: 6px; line-height: 1.3; }   /* baris tabel lebih ringkas, huruf tetap */
+}
+
+/* ===== Tab Pengujian ===== */
+/* dua kolom: hasil per gambar di kiri, kesimpulan di kanan */
+.uj { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 24px; align-items: start; }
+.uj-kartu { border-radius: 16px; }
+
+/* keterangan lambang: lingkaran kosong dan titik penuh */
+#pengujian .uj-legenda { display: flex; flex-wrap: wrap; gap: 6px 24px; margin: 0 0 12px; font-size: var(--fs-kecil); }
+.uj-legenda span::before { content: ""; display: inline-block; width: 14px; height: 14px; margin-right: 8px; border-radius: 50%; }
+.uj-legenda em { margin-left: auto; font-style: normal; color: #5a6b7d; }
+.uj-awal::before { border: 3px solid #7a8da1; }
+.uj-akhir::before { background: var(--biru); }
+
+/* satu baris per gambar: nama | garis | angka */
+#uj-baris li { display: grid; grid-template-columns: 11.5rem minmax(0, 1fr) 10.5rem; gap: 20px; align-items: center; padding: clamp(8px, 1.5vh, 16px) 0; border-top: 1px solid rgb(16 36 58 / .12); }
+#uj-baris li:last-child { border-top: 2px solid var(--navy); padding-bottom: 0; }
+.uj-nama { font-weight: 700; color: var(--navy); }
+.uj-hasil { text-align: right; font-variant-numeric: tabular-nums; }   /* angka sejajar */
+.uj-hasil b { color: var(--navy); font-size: var(--fs-sub); }
+
+/* --awal dan --akhir (0 sampai 1) dikirim dari JavaScript */
+.uj-jalur { position: relative; height: 18px; margin: 0 9px; }
+.uj-jalur::before { content: ""; position: absolute; left: 0; right: 0; top: 8px; height: 2px; background: rgb(16 36 58 / .12); }
+.uj-jalur::after { content: ""; position: absolute; top: 6px; height: 6px; left: calc(var(--akhir) * 100%); width: calc((var(--awal) - var(--akhir)) * 100%); background: #9fd0ee; }
+.uj-jalur i { position: absolute; top: 0; z-index: 1; width: 18px; height: 18px; translate: -50% 0; border-radius: 50%; }
+.uj-jalur i:first-child { left: calc(var(--awal) * 100%); border: 3px solid #7a8da1; background: #fff; }
+.uj-jalur i:last-child { left: calc(var(--akhir) * 100%); background: var(--biru); }
+.tetap .uj-jalur i:first-child { display: none; }          /* tidak berubah: cukup satu titik */
+
+/* kotak gelap: dua kisi berisi 100 kotak */
+.uj-inti { border-radius: 16px; padding: 16px 24px; }
+.uj-inti h2 { margin-top: 0; }
+.uj-kisi-wadah { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 10px; }
+.uj-kisi { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; }
+/* --isi menentukan berapa persen kotak berwarna oranye */
+.uj-kisi i { aspect-ratio: 8 / 5; border-radius: 2px; background: linear-gradient(90deg, #f5b632 var(--isi), rgb(255 255 255 / .18) var(--isi)); }
+.uj-inti figcaption { margin-top: 8px; }
+.uj-inti figcaption strong { margin-right: 8px; font: 700 var(--fs-judul)/1.1 var(--font-judul); }
+#pengujian .uj-inti p { margin: 0; font-size: var(--fs-kecil); color: #c9dcec; }
+
+/* penjelasan asal angka */
+.uj-asal { padding: 4px 4px 0; }
+#pengujian .uj-asal h3 { margin: 10px 0 4px; color: var(--navy); }
+#pengujian .uj-asal p { margin: 0 0 6px; font-size: var(--fs-kecil); line-height: 1.45; }
+
+/* tablet dan HP: satu kolom, kesimpulan tampil duluan */
+@media (max-width: 860px) {
+  .uj { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .uj aside { order: -1; }
+  .uj-kartu { padding: 16px; }
+  /* garis turun ke baris kedua supaya tetap panjang */
+  #uj-baris li { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; }
+  .uj-jalur { grid-column: 1 / -1; grid-row: 2; }
+}

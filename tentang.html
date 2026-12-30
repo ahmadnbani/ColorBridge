@@ -73,22 +73,25 @@
       <ol class="proses">
         <li><b>Asli</b>gambar yang diunggah</li>
         <li><b>Linear</b>kembali ke ruang cahaya</li>
-        <li><b>LMS</b>respons sel kerucut</li>
+        <li class="kunci"><b>LMS</b>respons sel kerucut</li>
         <li class="kunci"><b>Simulasi</b>sudut pandang penderita</li>
-        <li class="kunci"><b>Pilih</b>tiga koreksi dinilai</li>
+        <li class="kunci"><b>Pilih</b>empat koreksi dinilai</li>
         <li><b>Hasil</b>gambar terkoreksi</li>
       </ol>
       <div class="kaca gulung">
         <table>
           <thead><tr><th>Langkah</th><th>Rujukan</th><th>Isinya</th><th>Dipakai untuk</th></tr></thead>
           <tbody>
-            <tr><th rowspan="2">4 Simulasi</th><th>Machado dkk. (2009)</th><td>Matriks simulasi tiga tipe buta warna dengan tingkat keparahan.</td><td>Studio dan Belajar</td></tr>
-            <tr><th>Viénot dkk. (1999)</th><td>Model simulasi dikromasi sebagai pembanding hasil.</td><td>Membandingkan model</td></tr>
+            <tr><th>3 LMS</th><th>Viénot dkk. (1999)</th><td>Matriks RGB ke respons sel kerucut L, M, S.</td><td>Belajar, Bab 1 dan 3</td></tr>
           </tbody>
           <tbody>
-            <tr><th rowspan="3">5 Pilih</th><th>Fidaner dkk. (2005)</th><td>Daltonisasi: memindahkan informasi warna yang hilang.</td><td>Metode daltonisasi</td></tr>
-            <tr><th>CIELAB dan ΔE</th><td>Mengukur perbedaan dua warna menurut persepsi mata.</td><td>Menilai koreksi</td></tr>
-            <tr><th>WCAG 2.x</th><td>Rumus rasio kontras antara teks dan latar.</td><td>Mengukur kontras</td></tr>
+            <tr><th>4 Simulasi</th><th>Machado dkk. (2009)</th><td>Matriks simulasi tiga tipe buta warna dengan tingkat keparahan.</td><td>Studio dan Belajar</td></tr>
+          </tbody>
+          <tbody>
+            <tr><th rowspan="4">5 Pilih</th><th>Fidaner dkk. (2005)</th><td>Daltonisasi: memindahkan informasi warna yang hilang.</td><td>Metode daltonisasi</td></tr>
+            <tr><th>Kuhn dkk. (2008)</th><td>Pewarnaan ulang yang menyesuaikan isi gambar; rumus kami susun sendiri.</td><td>Dasar ide Alih warna</td></tr>
+            <tr><th>CIELAB dan ΔE</th><td>Ruang warna untuk mengubah warna dan mengukur bedanya.</td><td>Alih warna dan menilai koreksi</td></tr>
+            <tr><th>WCAG 2.x</th><td>Rumus rasio kontras antara dua warna.</td><td>Info di Lihat detail</td></tr>
           </tbody>
           <tbody><tr><th>Antarmuka</th><th>Okabe dan Ito (2008)</th><td>Palet warna yang tetap bisa dibedakan penderita buta warna.</td><td>Seluruh antarmuka</td></tr></tbody>
         </table>
@@ -97,18 +100,28 @@
 
     <!-- 3. PENGUJIAN -->
     <section class="panel" id="pengujian" role="tabpanel" aria-labelledby="t-pengujian">
-      <h1>Hasil pengujian</h1>
-      <p class="sub">Tiga metode koreksi diuji pada lima jenis gambar dan empat tipe buta warna.</p>
-      <div class="uji">
-        <div class="kaca gulung">
-          <h3>Skor rata-rata tiap metode (sumbu 0,5 – 1)</h3>
-          <p class="legenda">○ Daltonisasi &nbsp; ■ Geser hue &nbsp; ◆ Terang-gelap</p>
-          <div id="grafik"></div> <!-- diisi oleh tentang.js -->
+      <h1>Seberapa membantu ColorBridge?</h1>
+      <p class="sub">Kami menghitung, dari 100 pasang warna yang jelas beda, berapa yang jadi mirip di mata buta warna. Makin sedikit makin baik.</p>
+
+      <div class="uj">
+        <div class="kaca uj-kartu">
+          <p class="uj-legenda"><span class="uj-awal">Sebelum dikoreksi</span><span class="uj-akhir">Sesudah ColorBridge</span><em>Baru diuji lewat komputer</em></p>
+          <ul id="uj-baris"></ul> <!-- diisi oleh tentang.js -->
         </div>
+
         <aside>
-          <div class="gelap-kotak"><span>Metode terpilih terbanyak</span><strong>Terang-gelap</strong><span>tertinggi di 20 dari 20 pengujian</span></div>
-          <p>Waktu proses rata-rata<strong>28 ms</strong>per gambar, di komputer tim</p>
-          <p><b>Cara membaca</b><br>Skor 0 sampai 1. Makin tinggi, makin seimbang antara keterbedaan warna, kontras, dan kealamian. Hasil komputasi, bukan uji ke penderita.</p>
+          <div class="gelap-kotak uj-inti">
+            <h2>Rata-rata 20 pengujian</h2>
+            <div class="uj-kisi-wadah">
+              <figure><div class="uj-kisi" id="uj-kisi-awal" aria-hidden="true"></div><figcaption><strong id="uj-angka-awal"></strong>sebelum</figcaption></figure>
+              <figure><div class="uj-kisi" id="uj-kisi-akhir" aria-hidden="true"></div><figcaption><strong id="uj-angka-akhir"></strong>sesudah</figcaption></figure>
+            </div>
+            <p>Tiap kotak oranye = 1 dari 100 pasang warna yang masih mirip.</p>
+          </div>
+          <div class="uj-asal">
+            <h3>Angka “sesudah” dari mana?</h3>
+            <p>Tiap gambar diuji 4 kali (satu per tipe). ColorBridge memakai koreksi terbaik untuk tiap tipe, atau membiarkannya kalau tidak membantu. Lalu keempatnya dirata-rata.</p>
+          </div>
         </aside>
       </div>
     </section>
@@ -145,7 +158,7 @@
         <div><dt>Pengujian</dt><dd>Data uji, eksperimen, dokumentasi</dd></div>
         <div><dt>Antarmuka</dt><dd>Tampilan dan interaksi web</dd></div>
         <div><dt>Laporan</dt><dd>Laporan dan presentasi</dd></div>
-        <div><dt>Koreksi</dt><dd>Tiga metode koreksi warna</dd></div>
+        <div><dt>Koreksi</dt><dd>Empat metode koreksi warna</dd></div>
       </dl>
       <dl class="info">
         <div><dt>Mata kuliah</dt><dd>Sistem Multimedia (CBK2CAB3)</dd></div>
