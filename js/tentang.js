@@ -116,7 +116,7 @@ document.fonts.ready.then(pas);
 pas();
 
 // ===== UMPAN BALIK =====
-const EMAIL = 'ahmadnbani202@gmail.com';                     // email tujuan masukan
+const EMAIL = 'colorbridgedhlp@gmail.com';                     // email tujuan masukan
 document.getElementById('masukan').addEventListener('click', () => {
   const judul = encodeURIComponent('Masukan untuk ColorBridge');
   const isiPesan = encodeURIComponent('Halo tim ColorBridge,\n\nSaran atau error yang saya temukan:\n');

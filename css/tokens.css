@@ -12,8 +12,6 @@
   --navy: #10243a;
   --teks: #34495e;
   --biru: #0072b2;
-  --oranye: #e69f00;
-  --putih: #fff;
   --latar: linear-gradient(125deg, #eaf3fa 0%, #d9eaf7 55%, #fbefd7 100%);
 
   --font-judul: 'Bricolage Grotesque', system-ui, sans-serif;
@@ -27,7 +25,6 @@
 
   --pil: 999px;
   --bayang: 0 16px 40px rgb(16 36 58 / .16);
-  --lebar: 1200px;
 }
 
 /* Layar HP: ukuran huruf diturunkan */

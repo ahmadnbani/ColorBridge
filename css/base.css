@@ -19,12 +19,7 @@ body {
 }
 
 h1 { font: 700 var(--fs-judul)/1.2 var(--font-judul); color: var(--navy); }
-h1:focus, main:focus { outline: none; }   /* fokus ini dipindah lewat JS */
 a { color: inherit; }
 
 /* Garis fokus untuk pengguna keyboard */
 :focus-visible { outline: 3px solid var(--biru); outline-offset: 3px; }
-
-/* Tautan "lewati ke isi": sembunyi sampai mendapat fokus */
-.skip { position: absolute; left: -9999px; }
-.skip:focus { left: 1rem; top: 1rem; background: var(--putih); padding: .5rem 1rem; z-index: 20; }

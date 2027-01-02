@@ -38,31 +38,32 @@ const koreksi = (src, tipe, sev, metode) =>
 
 // ===== Penilaian: berapa pasangan warna yang masih tertukar =====
 let sampel, labA, pasangan;
-function siapkanSampel(asli) {                 // N piksel acak, lalu pasangan yang berbeda jelas bagi mata normal
+// Angka acak berbenih: gambar yang sama selalu menghasilkan angka yang sama (rumusnya sama dengan uji.html)
+const benih = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t ^= t + Math.imul(t ^ t >>> 7, 61 | t); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+
+function siapkanSampel(asli) {                 // N piksel contoh, lalu pasangan yang berbeda jelas bagi mata normal
+  const acak = benih(12345);                   // diulang dari awal untuk tiap gambar
   sampel = new ImageData(N, 1);
-  for (let k = 0; k < N; k++) { const p = (Math.random() * asli.width * asli.height | 0) * 4; sampel.data.set(asli.data.subarray(p, p + 4), k * 4); }
+  for (let k = 0; k < N; k++) { const p = (acak() * asli.width * asli.height | 0) * 4; sampel.data.set(asli.data.subarray(p, p + 4), k * 4); }
   labA = Array.from({ length: N }, (_, k) => lab(sampel.data, k * 4));
   pasangan = [];
   for (let t = 0; t < 8000 && pasangan.length < 2500; t++) {
-    const i = Math.random() * N | 0, j = Math.random() * N | 0, d = dE(labA[i], labA[j]);
-    if (i !== j && d >= 25) pasangan.push([i, j, d]);
+    const i = acak() * N | 0, j = acak() * N | 0, d = dE(labA[i], labA[j]);
+    if (i !== j && d >= 25) pasangan.push([i, j]);
   }
 }
-// kena = daftar penanda pasangan yang tertukar pada gambar asli
-function ukur(kor, tipe, sev, kena) {
+function ukur(kor, tipe, sev) {
   const sim = simulasi(kor, tipe, sev).data, labS = Array.from({ length: N }, (_, k) => lab(sim, k * 4));
-  let de = 0, kon = 0, tukar = 0, pisah = 0, jumlahKena = 0;
-  const tanda = pasangan.map(([i, j], n) => {
+  let de = 0, kon = 0, tukar = 0;
+  pasangan.forEach(([i, j]) => {
     const ds = dE(labS[i], labS[j]), a = lum(sim, i * 4), b = lum(sim, j * 4);
     de += ds; kon += (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
     if (ds < BATAS_TERTUKAR) tukar++;
-    if (kena?.[n]) { pisah += ds; jumlahKena++; }       // sejauh apa pasangan bermasalah kini terpisah
-    return ds < BATAS_TERTUKAR;
   });
   const n = pasangan.length || 1;
   let ub = 0; for (let k = 0; k < N; k++) ub += dE(labA[k], lab(kor.data, k * 4));
   return { de: de / n, kon: pasangan.length ? kon / n : 1, ub: ub / N, tukar: tukar / n,
-           skor: 1 - tukar / n, pisah: jumlahKena ? pisah / jumlahKena : 0, tanda };
+           skor: 1 - tukar / n };
 }
 const TOLERANSI = .005;   // selisih warna tertukar sampai 0,5% dianggap sama bagus
 // Saring yang tertukarnya paling sedikit (plus toleransi), lalu ambil yang perubahan warnanya paling tinggi
@@ -79,7 +80,6 @@ const taruh = (c, img) => { c.width = img.width; c.height = img.height; c.getCon
 const f2 = (v, n = 2) => v.toFixed(n).replace('.', ',');
 const hex = (r, g, b) => '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
 const kotak = $('kotak'), bingkai = $('bingkai'), minis = [...document.querySelectorAll('.mini')];
-// Nama warna: 46 nama, dicocokkan dengan jarak warna Lab
 // Nama warna: tiap nama punya satu nilai RGB, dicocokkan dengan jarak warna Lab
 const NAMA = [
   // netral
@@ -182,7 +182,7 @@ function render() {
     return;
   }
   awal = ukur(sampel, tipe, sev);
-  const nilaiMetode = m => ukur(koreksi(sampel, tipe, sev, m), tipe, sev, awal.tanda);
+  const nilaiMetode = m => ukur(koreksi(sampel, tipe, sev, m), tipe, sev);
   // coba semua kekuatan Alih warna, ambil yang terbaik menurut aturan yang sama
   const alih = pilihTerbaik(KEKUATAN.map(k => { kekuatan = k; return { ...nilaiMetode('alih'), k }; }), awal.tukar);
   kekuatan = alih.k;

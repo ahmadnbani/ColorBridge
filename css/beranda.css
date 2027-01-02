@@ -17,7 +17,6 @@
 .hero { flex: 1; width: min(1200px, 100% - 2rem); margin: 0 auto; padding: 24px 0 40px; display: grid; grid-template-columns: minmax(0, 540fr) minmax(0, 600fr); gap: 72px; align-items: center; align-content: center; }
 .hero h1 { font-size: clamp(2.5rem, 5.4vh, 3.75rem); line-height: 1.1; }
 .hero p { max-width: 520px; margin-top: 24px; font-size: var(--fs-teks); line-height: 1.6; }
-.aksi { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 26px; }
 .hero .ciri { max-width: 400px; margin-top: 28px; }
 
 .tombol { display: inline-block; padding: 16px 34px; border: 2px solid transparent; border-radius: 999px; font-weight: 700; text-decoration: none; }
@@ -54,26 +53,11 @@ h3 { font: 700 var(--fs-sub)/1.5 var(--font-judul); color: var(--navy); }
 .oranye { margin-top: clamp(16px, 4vh, 48px); border-radius: 130px 36px 36px 36px; padding-top: clamp(36px, 5.5vh, 56px); background: linear-gradient(135deg, #e69f00, #f5c75a); color: #1b2c3f; }
 .oranye .ciri li { background: rgb(16 36 58 / .1); }
 
-/* Contoh nyata: bentuk kotak dari Beranda v3, huruf ikut tinggi layar */
-.contoh { display: grid; grid-template-columns: minmax(0, 512fr) minmax(0, 648fr); gap: 40px; align-content: center; align-items: center; background: linear-gradient(#eaf4fb, #f7fbfe); }
-.contoh h2 { font-size: clamp(2rem, 4.8vh, 3rem); }
-.contoh p { margin-top: 18px; font-size: clamp(1.0625rem, 2.3vh, 1.375rem); }
-.contoh span { font-size: var(--fs-kecil); }
-.putih { padding: clamp(20px, 4vh, 40px); background: #fff; box-shadow: var(--bayang); }
-.papan { padding-bottom: clamp(24px, 5vh, 48px); border-radius: 48px 48px 120px 48px; display: grid; grid-template-columns: 1fr 1fr; gap: 36px; }
-.alasan { margin-top: 24px; border-radius: 36px 36px 36px 96px; }
-.deret { display: flex; gap: 24px; margin: 10px 0 12px; }
-.lampu { display: grid; justify-items: center; gap: 6px; font-size: var(--fs-kecil); font-style: normal; font-weight: 700; color: var(--navy); }
-.lampu::before { content: ''; display: grid; place-items: center; width: clamp(44px, 7vh, 64px); aspect-ratio: 1; border-radius: 50%; background: var(--w); color: #fff; }
-.lampu[data-s]::before { content: attr(data-s); }
-.baris { display: grid; grid-template-columns: 9rem minmax(0, 1fr) 3rem 6rem; gap: 14px; align-items: center; margin-top: 12px; font-size: var(--fs-kecil); color: var(--navy); }
-.baris s { height: 14px; border-radius: 7px; text-decoration: none; background: linear-gradient(var(--c), var(--c)) left / var(--n) 100% no-repeat #e3edf5; }
-.baris em { padding: 3px 0; border-radius: 999px; background: var(--navy); color: #fff; font-style: normal; font-weight: 700; text-align: center; }
 
 .fakta { background: linear-gradient(135deg, #0c1a2b, #13405f); color: #d6e4f0; border-radius: 24px; }
 .fakta h2 { color: #fff; }
-.atas { display: grid; grid-template-columns: minmax(0, 452fr) minmax(0, 650fr); gap: 80px; align-items: start; }
-.atas p { padding-block: clamp(10px, 2.5vh, 26px); border-bottom: 1px solid rgb(255 255 255 / .2); }
+.atas { display: grid; grid-template-columns: minmax(0, 452fr) minmax(0, 650fr); gap: 80px; }
+.atas p { border-bottom: 1px solid rgb(255 255 255 / .2); }
 .atas p:first-child { padding-top: 0; }
 .atas p:last-child { border: 0; }
 .fakta h3 { margin: clamp(20px, 6vh, 56px) 0 24px; font: 700 var(--fs-teks) var(--font-teks); color: #fff; }
@@ -109,17 +93,15 @@ html { scroll-behavior: smooth; }
   .navbar { height: 56px; margin-top: 12px; }
 }
 @media (max-width: 860px) {
-  .hero, .dua, .contoh, .atas, .empat, .langkah { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .hero, .dua, .atas, .empat, .langkah { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .oranye { margin-top: 0; }
   .gelap h3 { max-width: 100%; }
   .empat li, .langkah li + li { padding: 0; border: 0; }
-  .baris { grid-template-columns: 8rem minmax(0, 1fr) 3rem; }
 }
 @media (max-width: 720px) {
   body { padding-bottom: 80px; }
   .menu { position: fixed; inset: auto 0 0 0; justify-content: space-around; padding: 10px 8px; background: #fff; box-shadow: var(--bayang); z-index: 10; }
   .menu a { padding-inline: 12px; }
-  .papan { grid-template-columns: 1fr; }
 }
 /* ===== Revisi: bagian fakta dibuat lebih lega ===== */
 .atas { align-items: center; }                 /* judul sejajar tengah dengan paragraf */

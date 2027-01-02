@@ -62,7 +62,7 @@
 
   /* ---------- Bab 3: tahap 3x2 di atas, lalu pratinjau dan penjelasan ---------- */
   .proses { display: flex; flex-direction: column; }
-  .rol { order: -1; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .rol { order: -1; }
   .tahap .gambar { height: 60px; border-radius: 14px; }
   .nama-tahap { font-size: .8125rem; }
   .nama-tahap i, .tiga i { width: 20px; height: 20px; font-size: .75rem; }
@@ -79,8 +79,6 @@
   .penjelasan-tahap h3 { font-size: 1.25rem; }
   .penjelasan-tahap p { font-size: .9375rem; }
   .batang { grid-template-columns: 6.5rem minmax(0, 1fr) 2.5rem; font-size: .875rem; }
-  .skor-contoh { gap: 12px; font-size: .875rem; }
-  .skor-contoh div { grid-template-columns: 6.5rem minmax(0, 1fr) 2.5rem; gap: 8px; }
 
   /* ---------- Bab 4: lima kartu ditumpuk, sudut selang-seling ---------- */
   .tips, .baris.b1, .baris.b2 { display: flex; flex-direction: column; gap: 14px; }

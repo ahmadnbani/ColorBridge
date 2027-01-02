@@ -35,7 +35,7 @@
 
     // Nomor urut (--d) supaya elemen muncul bergantian
     const urutkan = pilih => document.querySelectorAll(pilih).forEach((el, i) => el.style.setProperty('--d', i));
-    ['.aksi > a', '.hero .ciri li', '.pilihan label', '.atas p', '.empat li', '.langkah li'].forEach(urutkan);
+    ['.hero .ciri li', '.pilihan label', '.atas p', '.empat li', '.langkah li'].forEach(urutkan);
 
     // Jalankan animasi tiap bagian saat mulai terlihat, sekali saja
     const pengamat = new IntersectionObserver(daftar => daftar.forEach(d => {

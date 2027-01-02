@@ -144,7 +144,6 @@ function bab2() {
 // ===== Bab 3: intip proses =====
 const MERAH = '#ed594d';                                   // warna bunga merah, diambil dari peta.svg
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);   // "#rrggbb" -> [r, g, b] 0..1
-const KOREKSI = [0.72, 0, 0, 0, 1.25, 0, 0, 0, 1];         // sama dengan filter f-hasil (tiruan)
 
 // Daftar batang: [label, nilai, warna, teks, tebal?]
 const batang = list => list.map(([n, v, c, teks, tebal]) =>
@@ -188,11 +187,6 @@ function pratinjau(s) {
 }
 
 function bab3() {
-  // Filter tiruan untuk dua metode yang tidak terpilih
-  document.body.insertAdjacentHTML('beforeend', `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-    ${filter('f-dalton', '<feColorMatrix type="matrix" values="1 0 0 0 0 0 1 0 0 0 -0.3 0.3 1 0 0 0 0 0 1 0"/>')}
-    ${filter('f-hue', '<feColorMatrix type="hueRotate" values="-35"/>')}
-  </defs></svg>`);
 
   const el = document.createElement('div'); el.className = 'proses';
   el.innerHTML = `<div class="pentas"><div class="pratinjau"></div><div class="penjelasan-tahap" aria-live="polite"></div></div>

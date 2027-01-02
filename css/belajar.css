@@ -52,7 +52,7 @@
 
 /* Bab 4: dua baris, lebar kartu 544:352 dan 288:328:264 seperti Figma */
 .tips { min-height: 0; display: grid; grid-template-rows: 270fr 292fr; gap: 16px; }
-.baris { min-height: 0; display: grid; gap: 16px; }
+.baris { min-height: 0; display: grid; gap: 16px; margin-top: 12px; }
 .b1 { grid-template-columns: minmax(0, 544fr) minmax(0, 352fr); }
 .b2 { grid-template-columns: minmax(0, 288fr) minmax(0, 328fr) minmax(0, 264fr); }
 
@@ -61,10 +61,10 @@
 .tip strong { font: 700 max(17px, calc(var(--s) * 23))/1.2 var(--font-judul); }
 .tip p { min-height: calc(var(--s) * 120); font-size: max(14px, calc(var(--s) * 20)); line-height: 1.5; }
 .t1 { border-radius: 36px 110px 36px 36px; background: linear-gradient(135deg, #10243a, #0b4a73); color: #d6e4f0; }
-.t1 strong { font-size: max(22px, calc(var(--s) * 34)); color: #fff; }
+.t1 strong { color: #fff; }
 .t1 p { min-height: 0; }
 .t2 { border-radius: 36px 36px 110px 36px; background: linear-gradient(135deg, #e69f00, #f5c75a); color: var(--navy); }
-.t3 { border-radius: 36px 36px 36px 100px; background: rgb(255 255 255 / .92); color: var(--teks); }
+.t3 { background: rgb(255 255 255 / .92); color: var(--teks); }
 .t4 { border-radius: 36px; background: linear-gradient(#d9ecf8, #eaf4fb); color: var(--teks); }   /* kotak biasa */
 .t5 { border-radius: 36px 100px 36px 36px; background: linear-gradient(135deg, #0072b2, #004b73); color: #e3f1fa; }
 .t5 p { min-height: calc(var(--s) * 90); }
@@ -108,10 +108,6 @@
 .t3 { border-radius: 36px; }
 
 /* Tinggi tiap kartu dikunci sama dengan tinggi barisnya, jadi kartu kiri, tengah, dan kanan selalu sejajar */
-@media (min-width: 861px) {
-  .baris { grid-template-rows: minmax(0, 1fr); align-items: stretch; }
-  .tip { height: 100%; }
-}
 
 /* Gradasi kartu "Pilih palet yang aman" hampir sama dengan latar, jadi tepinya kelihatan lebih rendah. Diberi garis putih tipis */
 .t4 { border: 1px solid rgb(255 255 255 / .8); }
@@ -167,10 +163,6 @@
 .penjelasan-tahap small { font-size: 18px; color: #b9cfe0; }
 .penjelasan-tahap h3 { font: 700 max(22px, calc(var(--s) * 34))/1.2 var(--font-judul); color: #fff; }
 .penjelasan-tahap p { font-size: max(14px, calc(var(--s) * 20)); line-height: 1.45; }
-.matriks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px 10px; padding: 14px 16px; border-radius: 22px; background: rgb(255 255 255 / .1); font: 700 max(14px, calc(var(--s) * 18)) var(--font-teks); color: #fff; }
-.skor-contoh { align-self: center; display: grid; gap: 14px; padding: 8px; font-size: 18px; color: var(--navy); }
-.skor-contoh div { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr) 3rem; gap: 12px; align-items: center; }
-.skor-contoh s { height: 14px; border-radius: 7px; text-decoration: none; background: linear-gradient(var(--biru), var(--biru)) left / var(--n) 100% no-repeat #e3edf5; }
 .rol { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
 .tahap { display: grid; gap: 6px; padding: 0; border: 0; background: none; text-align: left; font: inherit; color: var(--navy); cursor: pointer; }
 .tahap .gambar { display: block; height: calc(var(--s) * 96); overflow: hidden; border: 3px solid transparent; border-radius: 22px; background: #e3edf5; }
@@ -233,7 +225,7 @@
 .nav-tahap > :focus-visible { outline: 3px solid #56b4e9; outline-offset: 2px; }
 
 /* Tahap 5: pemenang besar di atas, dua metode lain di bawah */
-.banding-metode { min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 2fr) minmax(0, 1fr); gap: 10px; }
+.banding-metode { min-height: 0; display: grid; grid-template-rows: minmax(0, 2fr) minmax(0, 1fr); gap: 10px; }
 .banding-metode img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: cover; border-radius: 16px; }
 .pemenang { grid-column: 1 / -1; position: relative; min-height: 0; overflow: hidden; border: 4px solid var(--biru); border-radius: 22px; }
 .pemenang img { border-radius: 0; }
@@ -249,3 +241,6 @@
 .penjelasan-tahap { scrollbar-width: none; }
 
 .banding-metode { grid-template-columns: repeat(3, 1fr); }   /* empat cara: 1 pemenang + 3 pembanding */
+
+/* kelas .gelap juga dipakai kartu Beranda, jadi sudut kotak "Aa" dikunci di sini */
+.aa.terang, .aa.gelap { border-radius: 14px; }

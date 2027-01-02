@@ -57,15 +57,6 @@
   #metode td:last-child { font-weight: 700; color: var(--navy); }
   #metode td:last-child::before { content: 'Dipakai untuk: '; }
 
-  /* ---------- Pengujian: ringkasan dulu, lalu grafik per gambar ---------- */
-  .uji { display: flex; flex-direction: column; align-items: stretch; gap: 14px; }
-  .uji aside { display: contents; }
-  .uji aside > :nth-child(1) { order: -2; padding: 20px; }
-  .uji aside > :nth-child(2) { order: -1; margin: 0; padding: 14px 18px; border-radius: 20px; background: #fff; }
-  .uji aside > :nth-child(3) { margin: 0; padding: 18px; border-radius: 20px; background: #fbefd7; }
-  .uji .gulung { overflow: visible; padding: 0; background: none; box-shadow: none; }
-  .baris-uji { grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; padding: 14px 18px; border: 0; border-radius: 20px; background: #fff; }
-  .baris-uji > :first-child, .baris-uji > .jalur-titik { grid-column: 1 / -1; }
 
   /* ---------- Batasan ---------- */
   .dua-kolom { gap: 12px; }

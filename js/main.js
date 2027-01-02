@@ -26,7 +26,7 @@ function pasangTipe(tipe) {
 function geser(x, y) {
   posisi.x = Math.min(600, Math.max(0, x));
   posisi.y = Math.min(450, Math.max(0, y));
-  [$('klip-lensa'), $('bingkai')].forEach(c => {
+  [$('klip-lensa'), $('cincin-lensa')].forEach(c => {
     c.setAttribute('cx', posisi.x);
     c.setAttribute('cy', posisi.y);
   });
